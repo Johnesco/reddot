@@ -1,0 +1,5 @@
+node_modules/
+web/story.json
+web/story.js
+web/ink.js
+*.pdf

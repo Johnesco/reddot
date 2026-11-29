@@ -1,0 +1,143 @@
+:root {
+  --paper: #f6ecd6;
+  --ink: #3b2a1a;
+  --leather: #6b4423;
+  --brass: #c79a3b;
+  --red: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: radial-gradient(circle at 30% 20%, #4a3220, #22160c);
+  color: var(--ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  display: grid;
+  place-items: center;
+  padding: 2vh 2vw;
+}
+
+.book {
+  width: min(1200px, 100%);
+  height: min(780px, 96vh);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.15);
+  overflow: hidden;
+}
+
+.art {
+  margin: 0;
+  background: #1c120a;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.art img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.art img.shown { opacity: 1; }
+
+.page {
+  padding: clamp(24px, 4vw, 56px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.08), transparent 30px),
+    var(--paper);
+}
+
+#story p {
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  line-height: 1.6;
+  margin: 0 0 1em;
+  animation: fadeIn .5s ease both;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* Title page */
+#story p.title {
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  line-height: 1.15;
+  color: var(--leather);
+  font-weight: bold;
+  margin-bottom: .3em;
+}
+#story p.subtitle { font-style: italic; }
+#story p.byline { color: var(--leather); letter-spacing: .05em; }
+
+/* Stop and think */
+.page.thinking { background: #fbe9e3; }
+#story p.think-title {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: bold;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: .5em;
+}
+#story p.think-title::before {
+  content: "STOP";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6em; height: 2.6em;
+  font: bold .55em/1 Arial, sans-serif;
+  color: white;
+  background: var(--red);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+#story p.think {
+  border-left: 5px solid var(--red);
+  padding: .6em 1em;
+  background: rgba(255,255,255,.6);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Ending */
+#story p.end { font-size: 1.6rem; font-weight: bold; color: var(--leather); }
+#story p.badge {
+  border: 3px solid var(--brass);
+  border-radius: 12px;
+  padding: .8em 1em;
+  background: #fff7e3;
+}
+
+/* Choices */
+#choices { display: flex; flex-direction: column; gap: .6em; margin-top: .5em; }
+#choices button {
+  font: inherit;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  text-align: left;
+  padding: .75em 1.1em;
+  border: 2px solid var(--leather);
+  border-radius: 10px;
+  background: #fffaf0;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+  animation: fadeIn .5s .2s ease both;
+}
+#choices button:hover, #choices button:focus-visible {
+  background: var(--brass);
+  color: #2a1a0b;
+  transform: translateX(4px);
+  outline: none;
+}
+
+/* Phones / narrow screens: picture on top, words below */
+@media (max-width: 760px) {
+  body { padding: 0; }
+  .book { grid-template-columns: 1fr; grid-template-rows: 42vh 1fr; height: 100vh; border-radius: 0; }
+  .page { justify-content: flex-start; }
+}
