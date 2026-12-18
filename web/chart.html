@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franklin story map</title>
+<meta name="claude:search" content="A flowchart of the interactive story Franklin and the Red Dot Ranger. The good path runs down the page as a column of story boxes joined by lines labelled with the right choice, and each wrong-turn choice branches off to the side in a red dashed box with its stop-and-think message. Like a choose-your-own-adventure story map or branching narrative chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffdf8,#1a120c);--ink:light-dark(#2b1d12,#f3e7d3);--muted:light-dark(#6e5a48,#bfae98);
+  --card:light-dark(#ffffff,#271b12);--line:light-dark(#2b1d12,#e9dcc6);
+  --brass:light-dark(#a8791f,#e0b558);--red:light-dark(#c0271f,#ff7a6b);
+  --redcard:light-dark(#fff7f6,#2e1714);--band:#4a2f1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#f6ead4;padding:40px 20px 30px}
+header>div,main{max-width:1180px;margin:0 auto}
+h1{font:400 clamp(32px,5vw,50px)/1.05 Rye,Georgia,serif;margin:0 0 12px;color:#f2c66b}
+header p{margin:0;max-width:64ch;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.stats div{font-size:15px}.stats b{display:block;font:400 34px/1 Rye,Georgia,serif;color:#f2c66b}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:30px;height:0;border-top:4px solid #f2c66b}
+.key i.bad{border-top:3px dashed #ff8a7c}
+main{padding:32px 16px 60px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) 48px minmax(0,1fr)}
+.left{grid-column:1;display:flex;flex-direction:column}
+.pg{background:var(--card);border:2px solid var(--line);border-radius:4px;padding:16px 18px;position:relative}
+.pg h2{margin:0 0 8px;font-size:18px;line-height:1.2;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pg h2 small{font:700 12px/1 "Source Sans 3",sans-serif;background:var(--ink);color:var(--bg);padding:4px 7px;border-radius:3px}
+.pg p{margin:0 0 6px;font-size:15.5px}
+.pg p.q{font-weight:700;margin-top:10px}
+.pg.has-bad{border-color:var(--line)}
+.pg .end{margin-top:10px;padding:10px 12px;border:2px solid var(--brass);border-radius:4px;font-size:14.5px}
+.pg .end ul{margin:4px 0 0;padding-left:18px}
+.stub{grid-column:2;align-self:start;height:3px;margin-top:30px;border-top:3px dashed var(--red)}
+.dead{grid-column:3;align-self:start;display:grid;gap:10px;position:relative}
+.dead>div{border:2px dashed var(--red);background:var(--redcard);border-radius:4px;padding:12px 14px;font-size:14.5px;position:relative}
+.dead>div+div::before{content:"";position:absolute;left:24px;top:-12px;height:10px;border-left:3px dashed var(--red)}
+.dead h3{margin:0 0 6px;font-size:15.5px;color:var(--red);line-height:1.25}
+.dead h3 em{font-style:normal;font-weight:700;display:inline-block;min-width:1.6em}
+.dead p{margin:0}
+.dead .back{margin-top:8px;font-weight:700;font-size:13.5px;color:var(--red)}
+.link{flex:1;margin-left:34px;border-left:4px solid var(--brass);padding:14px 0 14px 18px;font-size:15px}
+.link b{display:block;color:var(--brass);font-size:16px}
+.link span{font-style:italic;color:var(--muted)}
+.link.turn b{color:var(--muted);font-weight:600}
+@media(max-width:760px){
+  .row{display:flex;flex-direction:column}.left{display:contents}.pg{order:1}.dead{order:2}.link{order:3}
+  .stub{display:none}
+  .dead{margin:10px 0 0 34px;padding-left:18px;border-left:3px dashed var(--red)}
+  .dead>div+div::before{display:none}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Franklin and the Red Dot Ranger: story map</h1>
+  <p>The good path runs down the left, page by page, with the right choice written on each connecting line. Every red dashed box is a wrong turn: the reader sees its stop-and-think message, then goes back to the same page to choose again.</p>
+  <div class="stats" id="stats"></div>
+  <div class="key"><span><i></i>Good choice: the story moves on</span><span><i class="bad"></i>Wrong turn: stop, think, go back</span></div>
+</div></header>
+<main><div class="map" id="map" role="list" aria-label="Story pages in order, with wrong-turn branches"></div></main>
+<script>
+{
+const P = [
+ {
+  "id": "title",
+  "text": [
+   "Franklin and the Red Dot Ranger",
+   "A story of never giving up on your dreams.",
+   "By Richard Hildreth",
+   "You help Franklin choose what to do. Pick wisely, Ranger!"
+  ],
+  "good": {
+   "choice": "Start the story",
+   "result": [],
+   "to": "dream"
+  },
+  "bad": [],
+  "variants": [],
+  "page": 1
+ },
+ {
+  "id": "dream",
+  "text": [
+   "Franklin was a special kitten. His mom called him a handsome tabby and taught him he could be whatever he wanted to be.",
+   "Franklin wanted to be a Texas Ranger, solve mysteries and be a hero.",
+   "What should Franklin do with his big dream?"
+  ],
+  "good": {
+   "choice": "Stick with his dream and work hard.",
+   "result": [
+    "He was sure that if he stuck with his dreams and worked hard enough, someday that could happen."
+   ],
+   "to": "tv_shows"
+  },
+  "bad": [
+   {
+    "choice": "Give up. Kittens can't be Rangers.",
+    "msg": "Remember what Mom said: Franklin can be whatever he wants to be. Big dreams don't come true if you give up before you even start."
+   }
+  ],
+  "variants": [],
+  "page": 2
+ },
+ {
+  "id": "tv_shows",
+  "text": [
+   "Franklin loved watching TV shows about Texas Rangers. He saw them as powerful heroes who were smart, fought for truth and justice, and solved mysteries.",
+   "But his sister Ellie teased him about his dream.",
+   "How should Franklin handle Ellie's teasing?"
+  ],
+  "good": {
+   "choice": "Keep going. Mom taught him not to quit.",
+   "result": [
+    "Franklin did not give up. His mom taught him not to quit, and to always work hard for what he wanted."
+   ],
+   "to": "erin"
+  },
+  "bad": [
+   {
+    "choice": "Hiss at Ellie and sulk under the bed.",
+    "msg": "A Texas Ranger stays calm, even when someone is teasing. Sulking under the bed won't bring Franklin one paw closer to his dream."
+   },
+   {
+    "choice": "Decide Ellie must be right and quit.",
+    "msg": "Someone teasing you doesn't make them right. Only Franklin gets to decide if he gives up on his dream."
+   }
+  ],
+  "variants": [],
+  "page": 3
+ },
+ {
+  "id": "erin",
+  "text": [
+   "Erin was Franklin and Ellie's owner. She enjoyed watching her two kittens playing in the sun, chasing bugs, and doing what kittens like to do.",
+   "She knew they saw everything as a wonder. Little did she know that one of her kittens had big dreams."
+  ],
+  "good": {
+   "choice": "Turn the page",
+   "result": [],
+   "to": "erin_home"
+  },
+  "bad": [],
+  "variants": [],
+  "page": 4
+ },
+ {
+  "id": "erin_home",
+  "text": [
+   "One day Franklin was lying in the sun, relaxing after a big morning of chasing a fly all around the house.",
+   "Then he heard the door. Erin was home! She called Franklin and Ellie to come and see the new toys she had bought for them.",
+   "What does Franklin do?"
+  ],
+  "good": {
+   "choice": "Pounce to his feet and run to Erin.",
+   "result": [
+    "Franklin pounced to his feet. A good Ranger is always ready!"
+   ],
+   "to": "new_toys"
+  },
+  "bad": [
+   {
+    "choice": "Roll over and keep napping.",
+    "msg": "A Ranger is always ready for what happens next. If Franklin stays asleep, he might miss something very important."
+   }
+  ],
+  "variants": [],
+  "page": 5
+ },
+ {
+  "id": "new_toys",
+  "text": [
+   "There was a cloth mouse filled with something that smelled good, and a plastic ball with a metal bell that jingled as it rolled.",
+   "As the kittens investigated these new toys, Franklin saw something strange: a bright red light that seemed to come out of nowhere. It darted out of his reach every time he tried to catch it.",
+   "What catches Franklin's attention?"
+  ],
+  "good": {
+   "choice": "The mysterious red light.",
+   "result": [
+    "Franklin's whiskers twitched. Something about that light was not ordinary."
+   ],
+   "to": "sneak"
+  },
+  "bad": [
+   {
+    "choice": "The yummy-smelling cloth mouse.",
+    "msg": "The mouse is fun, but Rangers notice when something strange is going on. A light that moves all by itself? That's worth a closer look."
+   }
+  ],
+  "variants": [],
+  "page": 6
+ },
+ {
+  "id": "sneak",
+  "text": [
+   "Over and over, Franklin quietly snuck up on the red dot. Just as he pounced, it moved or disappeared.",
+   "How does Franklin feel about this?"
+  ],
+  "good": {
+   "choice": "This is a mystery worthy of a Texas Ranger!",
+   "result": [
+    "Franklin thought to himself, \"This is a mystery worthy of a Texas Ranger. I must solve it.\""
+   ],
+   "to": "clues"
+  },
+  "bad": [
+   {
+    "choice": "Grumpy. He stomps away and gives up.",
+    "msg": "Real mysteries are hard, and that's what makes them mysteries! A Ranger stays patient when things don't work the first time."
+   }
+  ],
+  "variants": [],
+  "page": 7
+ },
+ {
+  "id": "clues",
+  "text": [
+   "The red dot was very strange. Sometimes it would stay in one spot. Other times it would bounce up and down.",
+   "As soon as Franklin got close, it would leap out of reach. Sometimes it even disappeared for a second and showed back up on the other side of the room.",
+   "What should a good detective do now?"
+  ],
+  "good": {
+   "choice": "Watch closely and remember how it moves.",
+   "result": [
+    "Franklin studied the dot. He tucked every clue away in his Ranger memory."
+   ],
+   "to": "ping_pong"
+  },
+  "bad": [
+   {
+    "choice": "Chase it faster and faster!",
+    "msg": "Running harder isn't the same as thinking harder. Detectives slow down and gather clues before they act."
+   }
+  ],
+  "variants": [],
+  "page": 8
+ },
+ {
+  "id": "ping_pong",
+  "text": [
+   "Sometimes the light went back and forth in front of Franklin and his sister like a ping-pong ball.",
+   "Sometimes it circled him and made him look like he was chasing his tail.",
+   "The dot is spinning around Franklin. What now?"
+  ],
+  "good": {
+   "choice": "Stop spinning and look around the room.",
+   "result": [
+    "Franklin sat down, let his head stop spinning, and looked around the room instead of at the dot."
+   ],
+   "to": "laughing"
+  },
+  "bad": [
+   {
+    "choice": "Keep spinning. He's sure to catch it this time!",
+    "msg": "Round and round and round... and now Franklin is dizzy! Doing the same thing over and over won't solve the mystery. Try something different."
+   }
+  ],
+  "variants": [],
+  "page": 9
+ },
+ {
+  "id": "laughing",
+  "text": [
+   "Franklin noticed something. Whenever the light appeared, Erin was always sitting nearby, laughing at her two kittens trying to catch it.",
+   "Erin laughed and laughed as the light flashed out of reach.",
+   "What does Franklin make of this clue?"
+  ],
+  "good": {
+   "choice": "That's a clue! Erin is always there when the light shows up.",
+   "result": [
+    "Franklin narrowed his eyes. A good Ranger notices who is always around when something happens."
+   ],
+   "to": "on_the_case"
+  },
+  "bad": [
+   {
+    "choice": "The dot must be a ghost! Hide!",
+    "msg": "Rangers look for real answers, not spooky ones. Who is always nearby when the dot appears? That's the clue to follow."
+   }
+  ],
+  "variants": [],
+  "page": 10
+ },
+ {
+  "id": "on_the_case",
+  "text": [
+   "Little did Erin know that Franklin M. Kitten, famous Texas Ranger, was now on the case. The case of the mysterious red dot was going to be solved by Franklin, the Red Dot Ranger.",
+   "Franklin thought hard about what the light could be.",
+   "How does Franklin crack the case?"
+  ],
+  "good": {
+   "choice": "Keep thinking. He even dreams about it!",
+   "result": [
+    "He even dreamed about it, and what he would do if he could catch it. He was determined to prove himself worthy of being a Texas Ranger."
+   ],
+   "to": "figured_out"
+  },
+  "bad": [
+   {
+    "choice": "Blame Ellie. She must be doing it!",
+    "msg": "Ellie gets chased by the dot too, so she can't be the one doing it. A good Ranger never blames someone without evidence. Follow the clues!"
+   }
+  ],
+  "variants": [],
+  "page": 11
+ },
+ {
+  "id": "figured_out",
+  "text": [
+   "One afternoon, he figured it out.",
+   "\"Just wait until Erin gets home,\" Franklin thought. \"I will show her.\""
+  ],
+  "good": {
+   "choice": "Turn the page",
+   "result": [],
+   "to": "the_test"
+  },
+  "bad": [],
+  "variants": [],
+  "page": 12
+ },
+ {
+  "id": "the_test",
+  "text": [
+   "When Erin came home, Franklin and Ellie ran to greet her. Erin scratched both of them behind the ears. Oh, how Franklin loved those scratches.",
+   "Erin sat on the couch. Franklin knew the red light would appear soon. Time to test his theory!",
+   "How should Franklin wait for the dot?"
+  ],
+  "good": {
+   "choice": "Sit calmly and look off into space.",
+   "result": [
+    "Franklin sat on the floor and looked off into space, as if he didn't care at all. Then it appeared: the red light, about two feet in front of him."
+   ],
+   "to": "attack_position"
+  },
+  "bad": [
+   {
+    "choice": "Run around the room so the dot will come out.",
+    "msg": "Franklin already knows he can't win a chase around the room. A clever Ranger stays calm so nobody guesses what he's planning."
+   }
+  ],
+  "variants": [],
+  "page": 13
+ },
+ {
+  "id": "attack_position",
+  "text": [
+   "The light moved side to side very slowly, trying to get him to chase it around the room again.",
+   "He knew he could never win that way, so he got into his attack position. He arched his back and wiggled his tail back and forth.",
+   "When the time was right, just as the light jumped in front of him, he jumped...",
+   "Where does Franklin pounce?"
+  ],
+  "good": {
+   "choice": "Spin around and pounce on Erin's hand!",
+   "result": [],
+   "to": "caught"
+  },
+  "bad": [
+   {
+    "choice": "Straight onto the red dot.",
+    "msg": "Franklin has pounced on that dot a hundred times, and it always gets away. Remember the clue: where does the light come from?"
+   },
+   {
+    "choice": "Onto Ellie, just to be safe.",
+    "msg": "Poor Ellie! She's not the suspect. Think about the clues. Who is always nearby, laughing, when the light appears?"
+   }
+  ],
+  "variants": [],
+  "page": 14
+ },
+ {
+  "id": "caught",
+  "text": [
+   "He didn't jump on the light. No, he spun around and jumped on Erin's hand!",
+   "In her hand was a little laser toy that made the red light. Franklin had figured it out. He had caught the red dot!"
+  ],
+  "good": {
+   "choice": "Turn the page",
+   "result": [],
+   "to": "the_end"
+  },
+  "bad": [],
+  "variants": [],
+  "page": 15
+ },
+ {
+  "id": "the_end",
+  "text": [
+   "The next day Ellie went on and on at breakfast about how her brother Franklin had solved the case of the mysterious red dot.",
+   "She must have told her mom five times about how brave and smart Franklin had been.",
+   "Case closed, Red Dot Ranger!"
+  ],
+  "good": {
+   "choice": "Read again",
+   "result": [],
+   "to": "reset"
+  },
+  "bad": [],
+  "variants": [
+   "You solved the mystery without a single wrong turn. That's real Texas Ranger thinking!",
+   "You stopped to think just once and found your way. That's how Rangers learn!",
+   "You stopped to think {stops} times, and you never gave up. Just like Franklin!"
+  ],
+  "page": 16
+ }
+];
+const names = {title:"Title page",dream:"Franklin's dream",tv_shows:"Ellie's teasing",erin:"Meet Erin",erin_home:"Erin comes home",new_toys:"The new toys",sneak:"Sneaking up",clues:"Gathering clues",ping_pong:"The ping-pong dot",laughing:"Erin laughing",on_the_case:"On the case",figured_out:"Figured it out",the_test:"The test",attack_position:"The pounce",caught:"Caught!",the_end:"The end"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let n = 0;
+const html = P.map((p, i) => {
+  const text = p.text.map(t => `<p${t.endsWith("?") ? ' class="q"' : ""}>${esc(t)}</p>`).join("");
+  const end = p.variants.length ? `<div class="end"><b>Closing message, depending on wrong turns taken:</b><ul>${p.variants.map(v => `<li>${esc(v.replace("{stops}", "N"))}</li>`).join("")}</ul></div>` : "";
+  let left = `<article class="pg"><h2><small>Page ${p.page}</small>${esc(names[p.id] || p.id)}</h2>${text}${end}</article>`;
+  let side = "";
+  if (p.bad.length) {
+    side = `<div class="stub" aria-hidden="true"></div><div class="dead">${p.bad.map(b => `<div><h3><em>${++n}.</em>✗ ${esc(b.choice)}</h3><p>${esc(b.msg)}</p><div class="back">↩ Back to page ${p.page}</div></div>`).join("")}</div>`;
+  }
+  if (i < P.length - 1 && p.good) {
+    const turn = /^(Turn the page|Start the story)$/.test(p.good.choice);
+    left += `<div class="link${turn ? " turn" : ""}"><b>${turn ? "" : "✓ "}${esc(p.good.choice)}</b>${p.good.result.map(r => `<span>${esc(r)}</span>`).join(" ")}</div>`;
+  }
+  return `<section class="row" role="listitem"><div class="left">${left}</div>${side}</section>`;
+}).join("");
+document.getElementById("map").innerHTML = html;
+const choices = P.filter(p => p.bad.length).length;
+document.getElementById("stats").innerHTML = [[P.length, "pages"], [choices, "choice points"], [n, "wrong turns"]].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join("");
+}
+</script>
+</body>
+</html>
