@@ -1,5 +1,7 @@
 node_modules/
 web/story.json
 web/story.js
+web/branching-story.json
+web/branching-story.js
 web/ink.js
 *.pdf

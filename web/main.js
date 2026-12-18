@@ -20,6 +20,7 @@
 
   function continueStory() {
     let thinking = false;
+    let ending = "";
     while (story.canContinue) {
       const text = story.Continue().trim();
       const classes = [];
@@ -28,6 +29,7 @@
         if (key === "CLEAR") storyEl.innerHTML = "";
         if (key === "IMAGE") setImage(value);
         if (key === "CLASS") classes.push(value);
+        if (key === "ENDING") ending = value.toLowerCase();
       }
       if (classes.some(c => c.startsWith("think"))) thinking = true;
       if (!text) continue;
@@ -37,7 +39,8 @@
       storyEl.appendChild(p);
     }
     page.classList.toggle("thinking", thinking);
-    showChoices();
+    page.classList.toggle("bad-end", ending === "bad");
+    showChoices(ending);
     page.scrollTop = 0;
   }
 
@@ -48,20 +51,28 @@
     art.src = src;
   }
 
-  function showChoices() {
+  function addButton(text, onclick) {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.onclick = onclick;
+    choicesEl.appendChild(b);
+  }
+
+  function showChoices(ending) {
     choicesEl.innerHTML = "";
     story.currentChoices.forEach(choice => {
-      const b = document.createElement("button");
-      b.textContent = choice.text;
-      b.onclick = () => {
+      addButton(choice.text, () => {
         if (choice.text === "Read again") return start();
-        // Keep the text of a good choice's result on the same page:
-        // only CLEAR tags wipe the page.
+        // Only CLEAR tags wipe the page, so the text that follows a
+        // choice can stay on the same page.
         story.ChooseChoiceIndex(choice.index);
         continueStory();
-      };
-      choicesEl.appendChild(b);
+      });
     });
+    // The story has ended (-> END): offer a fresh start.
+    if (!story.currentChoices.length) {
+      addButton(ending === "bad" ? "Start over" : "Read again", start);
+    }
   }
 
   start();

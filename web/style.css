@@ -141,3 +141,19 @@ body {
   .book { grid-template-columns: 1fr; grid-template-rows: 42vh 1fr; height: 100vh; border-radius: 0; }
   .page { justify-content: flex-start; }
 }
+
+/* Endings (branching story) */
+.page.bad-end { background: #e9e4dc; }
+#story p.end-title {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  line-height: 1.15;
+  font-weight: bold;
+  color: var(--red);
+}
+#story p.end-note {
+  font-style: italic;
+  border-left: 5px solid var(--red);
+  padding: .5em 1em;
+  background: rgba(255,255,255,.55);
+  border-radius: 0 8px 8px 0;
+}

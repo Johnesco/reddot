@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franklin branching story map</title>
+<meta name="claude:search" content="A flowchart of the branching version of the interactive story Franklin and the Red Dot Ranger. The main story runs down the left as a column of boxes with the story text, side paths branch off to the right and rejoin the main story further down, and unhappy endings sit in red boxes where the reader has to start over. Like a choose-your-own-adventure story map or branching narrative diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffdf8,#1a120c);--ink:light-dark(#2b1d12,#f3e7d3);--muted:light-dark(#6e5a48,#bfae98);
+  --card:light-dark(#ffffff,#271b12);--line:light-dark(#2b1d12,#e9dcc6);
+  --brass:light-dark(#a8791f,#e0b558);--red:light-dark(#c0271f,#ff7a6b);--redcard:light-dark(#fff3f1,#341815);
+  --teal:light-dark(#0d7680,#5fc7d1);--tealcard:light-dark(#f1fafb,#14282b);--band:#4a2f1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#f6ead4;padding:40px 20px 30px}
+header>div,main{max-width:1280px;margin:0 auto}
+h1{font:400 clamp(30px,4.6vw,48px)/1.05 Rye,Georgia,serif;margin:0 0 12px;color:#f2c66b}
+header p{margin:0;max-width:68ch;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.stats div{font-size:15px}.stats b{display:block;font:400 34px/1 Rye,Georgia,serif;color:#f2c66b}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:30px;height:0;border-top:4px solid #f2c66b}
+.key i.side{border-top:3px dashed #7fd3dc}.key i.bad{border-top:3px dashed #ff8a7c}
+main{padding:32px 16px 60px}
+#map{position:relative}
+#wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#wires path{fill:none;stroke-width:3;stroke-linejoin:round}
+#wires .main{stroke:var(--brass);stroke-width:4}
+#wires .side{stroke:var(--teal);stroke-dasharray:7 5}
+#wires .rejoin{stroke:var(--teal)}
+#wires .bad{stroke:var(--red);stroke-dasharray:7 5}
+#wires marker path{stroke:none}
+#a-main path{fill:var(--brass)}#a-side path{fill:var(--teal)}#a-bad path{fill:var(--red)}
+.row{display:grid;grid-template-columns:minmax(0,1.15fr) 80px minmax(0,2fr);margin-bottom:40px;align-items:start}
+.sides{grid-column:3;display:grid;gap:14px}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:start}
+.sub>.ends{grid-column:3;display:grid;gap:14px}
+.box{position:relative;z-index:1;background:var(--card);border:2px solid var(--line);border-radius:4px;padding:14px 16px;font-size:14.5px}
+.box h2{margin:0 0 8px;font-size:17px;line-height:1.2;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.box h2 small{font:700 11.5px/1 "Source Sans 3",sans-serif;padding:4px 7px;border-radius:3px;background:var(--ink);color:var(--bg)}
+.box p{margin:0 0 6px}
+.box p.q{font-weight:700;margin-top:8px}
+.box p.cond{border-left:3px solid var(--teal);padding-left:10px;color:var(--muted)}
+.box p.cond b{color:var(--teal)}
+.box.side{border-color:var(--teal);background:var(--tealcard)}
+.box.side h2 small{background:var(--teal)}
+.box.bad{border-color:var(--red);background:var(--redcard)}
+.box.bad h2{color:var(--red)}.box.bad h2 small{background:var(--red)}
+.box.good{border:4px solid var(--brass)}
+.box.good h2 small{background:var(--brass)}
+.box .over{margin-top:8px;font-weight:700;color:var(--red)}
+ul.ch{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+ul.ch li{border-left:5px solid var(--brass);padding:5px 9px;background:light-dark(#f7f1e4,#33261a);border-radius:0 3px 3px 0;font-weight:600;line-height:1.3}
+ul.ch li.side{border-color:var(--teal)}ul.ch li.rejoin{border-color:var(--teal)}ul.ch li.bad{border-color:var(--red)}
+ul.ch li span{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+ul.ch li em{display:block;font-weight:400;font-size:13px;color:var(--teal)}
+@media(max-width:699px){
+  #wires{display:none}
+  .row{display:block;margin-bottom:18px}
+  .sides{margin:12px 0 0 14px;padding-left:14px;border-left:3px dashed var(--teal)}
+  .sub{display:block}
+  .sub>.ends{margin:12px 0 0 14px;padding-left:14px;border-left:3px dashed var(--red)}
+}
+@media(min-width:700px) and (max-width:960px){
+  .row{grid-template-columns:minmax(0,1.1fr) 64px minmax(0,2fr)}
+  .sub{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}
+  .box{font-size:13.5px;padding:10px 11px}.box h2{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Franklin and the Red Dot Ranger: branching story map</h1>
+  <p>The main story runs down the left. Side paths branch off to the right and rejoin the main story further down. Red boxes are unhappy endings, where the reader has to start over. Each choice is listed in its box, and a line runs from it to the page it leads to.</p>
+  <div class="stats" id="stats"></div>
+  <div class="key"><span><i></i>Main story</span><span><i class="side"></i>Side path that rejoins the story</span><span><i class="bad"></i>Leads to an unhappy ending</span></div>
+</div></header>
+<main><div id="map">
+  <svg id="wires" aria-hidden="true"><defs>
+    <marker id="a-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a-side" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>
+  </defs><g id="paths"></g></svg>
+  <div id="rows"></div>
+</div></main>
+<script>
+{
+const N = [
+ {
+  "id": "title",
+  "name": "Title page",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin and the Red Dot Ranger"
+   },
+   {
+    "t": "A story of never giving up on your dreams."
+   },
+   {
+    "t": "By Richard Hildreth"
+   },
+   {
+    "t": "Your choices decide how the case turns out. Choose carefully, Ranger!"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Start the story",
+    "to": "dream",
+    "cond": ""
+   }
+  ],
+  "page": 1
+ },
+ {
+  "id": "dream",
+  "name": "Franklin's dream",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin was a special kitten. His mom called him a handsome tabby and taught him he could be whatever he wanted to be."
+   },
+   {
+    "t": "Franklin wanted to be a Texas Ranger, solve mysteries and be a hero."
+   },
+   {
+    "t": "He was sure that if he stuck with his dreams and worked hard enough, someday that could happen."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "teasing",
+    "cond": ""
+   }
+  ],
+  "page": 2
+ },
+ {
+  "id": "teasing",
+  "name": "Ellie's teasing",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin loved watching TV shows about Texas Rangers. He saw them as powerful heroes who were smart, fought for truth and justice, and solved mysteries."
+   },
+   {
+    "t": "But his sister Ellie teased him about his dream. \"Kittens can't be Rangers,\" she said."
+   },
+   {
+    "t": "What does Franklin do?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Keep his dream. Mom taught him not to quit.",
+    "to": "erin",
+    "cond": ""
+   },
+   {
+    "text": "Decide Ellie is right and give up.",
+    "to": "end_shelf",
+    "cond": ""
+   },
+   {
+    "text": "Tease Ellie right back.",
+    "to": "squabble",
+    "cond": ""
+   }
+  ],
+  "page": 3
+ },
+ {
+  "id": "squabble",
+  "name": "The squabble",
+  "ending": "",
+  "text": [
+   {
+    "t": "\"Oh yeah?\" said Franklin. \"Well, your tail looks like a bottle brush!\""
+   },
+   {
+    "t": "\"Rangers don't have whiskers!\" said Ellie."
+   },
+   {
+    "t": "Soon they were rolling across the rug in a hissing, spitting ball of fur. When they finally stopped, nobody had won and both of them felt a little bad."
+   },
+   {
+    "t": "Franklin still had his dream. But now his sister wasn't speaking to him."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "erin",
+    "cond": ""
+   }
+  ],
+  "page": 3
+ },
+ {
+  "id": "end_shelf",
+  "name": "The Dream on the Shelf",
+  "ending": "bad",
+  "text": [
+   {
+    "t": "The Dream on the Shelf"
+   },
+   {
+    "t": "Franklin stopped watching his Ranger shows. He stopped practicing his pounce."
+   },
+   {
+    "t": "When a mysterious red light showed up one day, he chased it for a while like any other kitten, and never once wondered where it came from."
+   },
+   {
+    "t": "The mystery of the red dot was never solved, because the one kitten who could have solved it had stopped believing he could."
+   }
+  ],
+  "choices": [],
+  "page": 3
+ },
+ {
+  "id": "erin",
+  "name": "Meet Erin",
+  "ending": "",
+  "text": [
+   {
+    "t": "Erin was Franklin and Ellie's owner. She enjoyed watching her two kittens playing in the sun, chasing bugs, and doing what kittens like to do."
+   },
+   {
+    "t": "She knew they saw everything as a wonder. Little did she know that one of her kittens had big dreams."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "erin_home",
+    "cond": ""
+   }
+  ],
+  "page": 4
+ },
+ {
+  "id": "erin_home",
+  "name": "Erin comes home",
+  "ending": "",
+  "text": [
+   {
+    "t": "One day Franklin was lying in the sun, relaxing after a big morning of chasing a fly all around the house."
+   },
+   {
+    "t": "He pounced to his feet when he heard Erin come home. She called Franklin and Ellie to come and see the new toys she had bought for them."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "new_toys",
+    "cond": ""
+   }
+  ],
+  "page": 5
+ },
+ {
+  "id": "new_toys",
+  "name": "The new toys",
+  "ending": "",
+  "text": [
+   {
+    "t": "There was a cloth mouse filled with something that smelled good, and a plastic ball with a metal bell that jingled as it rolled."
+   },
+   {
+    "t": "As the kittens investigated these new toys, Franklin saw something strange. A mysterious bright red light seemed to come out of nowhere."
+   },
+   {
+    "t": "What catches Franklin's attention?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "The mysterious red light.",
+    "to": "sneak",
+    "cond": ""
+   },
+   {
+    "text": "The yummy-smelling cloth mouse.",
+    "to": "mouse",
+    "cond": ""
+   }
+  ],
+  "page": 6
+ },
+ {
+  "id": "mouse",
+  "name": "The cloth mouse",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin grabbed the cloth mouse with both paws, kicked it with his back feet, and rolled all the way over. It was the best mouse ever."
+   },
+   {
+    "t": "Then the red light slid right across the mouse's nose."
+   },
+   {
+    "t": "Franklin froze. He batted at it, and his paw went straight through! No toy he had ever met could do that."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Forget the mouse. Follow that light!",
+    "to": "sneak",
+    "cond": ""
+   }
+  ],
+  "page": 6
+ },
+ {
+  "id": "sneak",
+  "name": "A mystery to solve",
+  "ending": "",
+  "text": [
+   {
+    "t": "Over and over, Franklin quietly snuck up on the red dot. Just as he pounced on it, it moved or disappeared."
+   },
+   {
+    "t": "Franklin thought to himself, \"This is a mystery worthy of a Texas Ranger. I must solve it.\""
+   },
+   {
+    "t": "How should Ranger Franklin start his investigation?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Watch closely and gather clues.",
+    "to": "clues",
+    "cond": ""
+   },
+   {
+    "text": "Chase it faster than ever.",
+    "to": "chase",
+    "cond": ""
+   },
+   {
+    "text": "Ask Ellie to be his partner.",
+    "to": "partners",
+    "cond": ""
+   }
+  ],
+  "page": 7
+ },
+ {
+  "id": "chase",
+  "name": "The big chase",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin ran. The dot zipped left, so Franklin zipped left. The dot circled him, so Franklin circled too, round and round, until he was chasing his own tail."
+   },
+   {
+    "t": "He skidded into the couch with a thump. The room was spinning, and the dot wasn't even out of breath."
+   },
+   {
+    "t": "What now?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Sit down, catch his breath, and start thinking.",
+    "to": "clues",
+    "cond": ""
+   },
+   {
+    "text": "Chase it even harder!",
+    "to": "end_dizzy",
+    "cond": ""
+   }
+  ],
+  "page": 9
+ },
+ {
+  "id": "end_dizzy",
+  "name": "Too Dizzy to Detect",
+  "ending": "bad",
+  "text": [
+   {
+    "t": "Too Dizzy to Detect"
+   },
+   {
+    "t": "Franklin chased until his legs wobbled and his eyes went swirly. Then he flopped onto the rug and fell fast asleep."
+   },
+   {
+    "t": "He chased the dot the same way the next day, and the day after that. He got very fast and very tired, but he never got any closer."
+   },
+   {
+    "t": "Running harder is not the same as thinking harder. The case of the red dot went unsolved."
+   }
+  ],
+  "choices": [],
+  "page": 9
+ },
+ {
+  "id": "partners",
+  "name": "Deputy Ellie",
+  "ending": "",
+  "text": [
+   {
+    "cond": "squabble",
+    "t": "Ellie flicked her tail. \"After you teased me this morning? Say sorry first.\" Franklin's ears drooped. \"I'm sorry, Ellie,\" he said, and he meant it.",
+    "other": ""
+   },
+   {
+    "t": "\"Deputy Ellie,\" said Franklin, \"you chase the dot. I'll watch.\""
+   },
+   {
+    "t": "Ellie chased the light back and forth like a ping-pong ball. With his sister doing the running, Franklin could finally sit still and study it."
+   },
+   {
+    "t": "\"It never gets tired,\" panted Ellie. \"And it never makes a sound,\" said Franklin. Two Rangers were better than one."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Compare notes with Deputy Ellie.",
+    "to": "laughing",
+    "cond": ""
+   }
+  ],
+  "page": 9
+ },
+ {
+  "id": "clues",
+  "name": "Gathering clues",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin thought this red dot was very strange. Sometimes it would stay in one spot. Other times it would bounce up and down."
+   },
+   {
+    "t": "As soon as he got close, it would leap out of his reach. Sometimes it would even disappear for a second and then show back up on the other side of the room."
+   },
+   {
+    "t": "Franklin tucked every clue away in his Ranger memory."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "laughing",
+    "cond": ""
+   }
+  ],
+  "page": 8
+ },
+ {
+  "id": "laughing",
+  "name": "Erin is laughing",
+  "ending": "",
+  "text": [
+   {
+    "t": "Then Franklin noticed something. Whenever the light appeared, Erin was always sitting nearby, laughing at her two kittens trying to catch it."
+   },
+   {
+    "t": "Erin laughed and laughed as the light flashed out of reach, just as they were about to catch it."
+   },
+   {
+    "t": "What is Franklin's theory?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Erin has something to do with it.",
+    "to": "on_the_case",
+    "cond": ""
+   },
+   {
+    "text": "The dot is a ghost!",
+    "to": "ghost",
+    "cond": ""
+   },
+   {
+    "text": "Ellie is doing it!",
+    "to": "accuse",
+    "cond": "not partners"
+   }
+  ],
+  "page": 10
+ },
+ {
+  "id": "ghost",
+  "name": "The ghost theory",
+  "ending": "",
+  "text": [
+   {
+    "t": "A ghost! Franklin dove under the couch with his tail puffed up like a bottle brush."
+   },
+   {
+    "t": "From the shadows he watched the ghost light glide across the rug. But from down here he had a new view. He could see Erin's hand, and something small and shiny in it."
+   },
+   {
+    "t": "What does Franklin do?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Ghosts don't hold shiny things. Come out and investigate.",
+    "to": "on_the_case",
+    "cond": ""
+   },
+   {
+    "text": "Too spooky. Stay under the couch.",
+    "to": "end_scaredy",
+    "cond": ""
+   }
+  ],
+  "page": 10
+ },
+ {
+  "id": "end_scaredy",
+  "name": "The Scaredy-Cat",
+  "ending": "bad",
+  "text": [
+   {
+    "t": "The Scaredy-Cat"
+   },
+   {
+    "t": "From then on, whenever the red light appeared, Franklin hid under the couch until it went away. Ellie chased it alone."
+   },
+   {
+    "t": "Erin wondered why her brave little tabby had gone so shy."
+   },
+   {
+    "t": "A Ranger looks for real answers. This one stayed hidden, and so did the truth."
+   }
+  ],
+  "choices": [],
+  "page": 10
+ },
+ {
+  "id": "accuse",
+  "name": "Blaming Ellie",
+  "ending": "",
+  "text": [
+   {
+    "t": "\"It's YOU!\" said Franklin, pointing a paw at his sister."
+   },
+   {
+    "t": "Ellie's whiskers drooped. \"Me? I've been chasing it right next to you!\""
+   },
+   {
+    "t": "She was right. The dot had bounced off Ellie's nose just as often as his own. Franklin's ears went flat. A good Ranger never blames anyone without evidence."
+   },
+   {
+    "t": "\"I'm sorry, Ellie,\" he said. Then he looked around the room for someone who was NOT chasing the dot."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Follow the evidence.",
+    "to": "on_the_case",
+    "cond": ""
+   }
+  ],
+  "page": 10
+ },
+ {
+  "id": "on_the_case",
+  "name": "On the case",
+  "ending": "",
+  "text": [
+   {
+    "t": "Little did Erin know that Franklin M. Kitten, a famous Texas Ranger, was now on the case. The case of the mysterious red dot was going to be solved by Franklin, the Red Dot Ranger."
+   },
+   {
+    "t": "Franklin thought hard about what the light could be. He even dreamed about it and what he would do if he could catch it."
+   },
+   {
+    "t": "He was determined to prove himself worthy of being a Texas Ranger. He was determined to solve this case."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "figured_out",
+    "cond": ""
+   }
+  ],
+  "page": 11
+ },
+ {
+  "id": "figured_out",
+  "name": "He figures it out",
+  "ending": "",
+  "text": [
+   {
+    "t": "One afternoon, he figured it out."
+   },
+   {
+    "t": "\"Just wait until Erin gets home,\" Franklin thought. \"I will show her.\""
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "the_test",
+    "cond": ""
+   }
+  ],
+  "page": 12
+ },
+ {
+  "id": "the_test",
+  "name": "The test",
+  "ending": "",
+  "text": [
+   {
+    "t": "As Erin came home, Franklin and Ellie both ran to greet her. Erin bent down and scratched both of them behind the ears. Oh, how Franklin loved those scratches."
+   },
+   {
+    "t": "Erin set her stuff down and sat on the couch. Franklin knew he would soon see the mysterious red light, and he was eager to test his theory."
+   },
+   {
+    "t": "How should Franklin wait for the dot?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Sit calmly and look off into space.",
+    "to": "attack_position",
+    "cond": ""
+   },
+   {
+    "text": "Stare straight at Erin's hand.",
+    "to": "stare",
+    "cond": ""
+   }
+  ],
+  "page": 13
+ },
+ {
+  "id": "stare",
+  "name": "The suspect is tipped off",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin sat right in front of the couch and stared at Erin's hand. He stared and stared."
+   },
+   {
+    "t": "\"What are you looking at, silly?\" Erin laughed. She tucked something into her pocket and picked up her book instead."
+   },
+   {
+    "t": "No red dot came out that night. Franklin had tipped off his suspect! A clever Ranger never shows what he is planning."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Try again tomorrow, and play it cool this time.",
+    "to": "attack_position",
+    "cond": ""
+   }
+  ],
+  "page": 13
+ },
+ {
+  "id": "attack_position",
+  "name": "The pounce",
+  "ending": "",
+  "text": [
+   {
+    "t": "Franklin sat on the floor and looked off into space, as if he didn't care at all. Then it appeared. The red light was about two feet in front of him, moving side to side very slowly, trying to get him to chase it around the room again."
+   },
+   {
+    "t": "He knew he could never win that way, so he got into his attack position. He arched his back and wiggled his tail back and forth."
+   },
+   {
+    "t": "Slowly he got ready to pounce and, when the time was right, just when the light jumped in front of him, he jumped."
+   },
+   {
+    "t": "Where does Franklin pounce?"
+   }
+  ],
+  "choices": [
+   {
+    "text": "Spin around and pounce on Erin's hand!",
+    "to": "caught",
+    "cond": ""
+   },
+   {
+    "text": "Straight onto the red dot.",
+    "to": "end_got_away",
+    "cond": ""
+   }
+  ],
+  "page": 14
+ },
+ {
+  "id": "end_got_away",
+  "name": "The One That Got Away",
+  "ending": "bad",
+  "text": [
+   {
+    "t": "The One That Got Away"
+   },
+   {
+    "t": "Franklin landed right on the dot. For one second it glowed on top of his paw. Then it slid away, just like always."
+   },
+   {
+    "t": "Erin laughed, yawned, and dropped a little toy into a drawer."
+   },
+   {
+    "t": "Franklin had the right answer all along. But at the last moment he didn't trust it, and the red dot got away."
+   }
+  ],
+  "choices": [],
+  "page": 14
+ },
+ {
+  "id": "caught",
+  "name": "Caught!",
+  "ending": "",
+  "text": [
+   {
+    "t": "But he didn't jump on the light. No, he spun around and jumped on Erin's hand."
+   },
+   {
+    "t": "In her hand was a little laser toy that made the red light. He had figured it out and caught the red dot."
+   }
+  ],
+  "choices": [
+   {
+    "text": "Turn the page",
+    "to": "the_end",
+    "cond": ""
+   }
+  ],
+  "page": 15
+ },
+ {
+  "id": "the_end",
+  "name": "Case closed",
+  "ending": "good",
+  "text": [
+   {
+    "t": "The next day Ellie went on and on at breakfast about how her brother Franklin had solved the case of the mysterious red dot."
+   },
+   {
+    "cond": "partners",
+    "t": "She must have told her mom five times about how Ranger Franklin and Deputy Ellie had cracked the case together.",
+    "other": "She must have told her mom five times about how brave and smart Franklin had been."
+   },
+   {
+    "t": "Case closed, Red Dot Ranger!"
+   }
+  ],
+  "choices": [],
+  "page": 16
+ }
+];
+const condLabel = {
+  squabble: "Only if Franklin teased Ellie back earlier",
+  partners: "If Franklin teamed up with Ellie",
+  "not partners": "Only shown if Franklin has not teamed up with Ellie"
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const by = Object.fromEntries(N.map(n => [n.id, n]));
+
+// Layout: the main story is what you get by always taking the first choice.
+const spine = []; for (let n = N[0]; n; n = by[n.choices[0]?.to]) spine.push(n.id);
+const col = Object.fromEntries(spine.map(id => [id, 0]));
+const kids = (id, c) => by[id].choices.map(x => x.to).filter(t => !(t in col) && (col[t] = c, true));
+const rows = spine.map(id => ({ id, sides: kids(id, 1).map(s => ({ id: s })) }));
+rows.forEach(r => r.sides.forEach(s => s.ends = kids(s.id, 2)));
+
+const edges = [];
+const box = n => {
+  const kind = n.ending === "bad" ? "bad" : n.ending === "good" ? "good" : col[n.id] ? "side" : "";
+  const badge = n.ending === "bad" ? "Unhappy ending" : n.ending === "good" ? "Happy ending" : col[n.id] ? "Side path" : "Main story";
+  const text = n.text.filter(x => x.t !== n.name).map(x => x.cond
+    ? `<p class="cond"><b>${esc(condLabel[x.cond] || x.cond)}:</b> ${esc(x.t)}${x.other ? `<br><b>Otherwise:</b> ${esc(x.other)}` : ""}</p>`
+    : `<p${x.t.endsWith("?") ? ' class="q"' : ""}>${esc(x.t)}</p>`).join("");
+  const chips = n.choices.map((c, i) => {
+    const t = by[c.to];
+    const k = t.ending === "bad" ? "bad" : col[t.id] > col[n.id] ? "side" : col[n.id] && !col[t.id] ? "rejoin" : "main";
+    edges.push({ from: n.id, to: t.id, k, chip: `c-${n.id}-${i}` });
+    const where = k === "rejoin" ? "Rejoins the main story at" : k === "bad" ? "Leads to the ending" : "Goes to";
+    return `<li class="${k}" id="c-${n.id}-${i}">${esc(c.text)}${c.cond ? `<em>${esc(condLabel[c.cond] || c.cond)}</em>` : ""}<span>${where}: ${esc(t.name)}</span></li>`;
+  }).join("");
+  const over = n.ending === "bad" ? `<div class="over">The reader starts over from the title page.</div>` : "";
+  return `<article class="box ${kind}" id="n-${n.id}"><h2><small>${badge}</small>${esc(n.name)}</h2>${text}${over}${chips ? `<ul class="ch">${chips}</ul>` : ""}</article>`;
+};
+document.getElementById("rows").innerHTML = rows.map(r =>
+  `<section class="row">${box(by[r.id])}${r.sides.length ? `<div class="sides">${r.sides.map(s =>
+    `<div class="sub">${box(by[s.id])}${s.ends.length ? `<div class="ends">${s.ends.map(e => box(by[e])).join("")}</div>` : ""}</div>`).join("")}</div>` : ""}</section>`).join("");
+
+const count = f => N.filter(f).length;
+document.getElementById("stats").innerHTML = [
+  [N.length, "pages"], [count(n => n.choices.length > 1), "choice points"],
+  [count(n => col[n.id] && !n.ending), "side paths that rejoin"], [count(n => n.ending === "bad"), "unhappy endings"], [count(n => n.ending === "good"), "happy ending"]
+].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join("");
+
+// Wires: measured from the boxes, redrawn whenever the layout changes.
+const map = document.getElementById("map"), svg = document.getElementById("wires"), g = document.getElementById("paths");
+const draw = () => {
+  if (getComputedStyle(svg).display === "none") return;
+  const M = map.getBoundingClientRect();
+  const R = id => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left - M.left, r: r.right - M.left, t: r.top - M.top, b: r.bottom - M.top, cy: (r.top + r.bottom) / 2 - M.top }; };
+  svg.setAttribute("width", M.width); svg.setAttribute("height", M.height);
+  const rowOf = id => rows.findIndex(r => r.id === id || r.sides.some(s => s.id === id || s.ends.includes(id)));
+  const rejoins = edges.filter(e => e.k === "rejoin");
+  const P = n => Math.round(n);
+  g.innerHTML = edges.map(e => {
+    const s = R("n-" + e.from), t = R("n-" + e.to), c = R(e.chip);
+    let d;
+    if (e.k === "main") {
+      const x = s.l + 36; d = `M${P(x)} ${P(s.b)}V${P(t.t - 2)}`;
+    } else if (e.k === "rejoin") {
+      const sameRow = rejoins.filter(x => rowOf(x.from) === rowOf(e.from)), si = sameRow.indexOf(e);
+      const sameTgt = rejoins.filter(x => x.to === e.to), j = sameTgt.indexOf(e);
+      const lane = s.l - 12 - (sameRow.length - 1 - si) * 10;
+      const gy = t.t - 30 + j * 10, ex = t.l + 96 + j * 26;
+      d = `M${P(s.l)} ${P(c.cy)}H${P(lane)}V${P(gy)}H${P(ex)}V${P(t.t - 2)}`;
+    } else {
+      // Lanes are ordered so wires from one box never cross each other.
+      const ty = t.t + 24, outs = edges.filter(x => x.from === e.from && x.k !== "main" && x.k !== "rejoin");
+      const up = x => R("n-" + x.to).t + 24 < R(x.chip).cy, ups = outs.filter(up), downs = outs.filter(x => !up(x));
+      const slot = up(e) ? ups.indexOf(e) : ups.length + downs.length - 1 - downs.indexOf(e);
+      const lane = s.r + 18 + slot * 11;
+      d = `M${P(s.r)} ${P(c.cy)}H${P(lane)}V${P(ty)}H${P(t.l - 2)}`;
+    }
+    const m = e.k === "main" ? "main" : e.k === "bad" ? "bad" : "side";
+    return `<path class="${e.k}" d="${d}" marker-end="url(#a-${m})"/>`;
+  }).join("");
+};
+const ro = new ResizeObserver(draw); ro.observe(map);
+document.fonts?.ready.then(draw);
+draw();
+}
+</script>
+</body>
+</html>

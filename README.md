@@ -4,10 +4,18 @@ An Ink choose-your-path adaptation of the picture book by Richard Hildreth.
 Good choices move the story forward. Wrong turns show a "Stop and think" card,
 then send the reader back to choose again.
 
+## Two versions
+
+| Page | Story file | What it is |
+|---|---|---|
+| `web/index.html` | `story.ink` | Wrong turns show a stop-and-think card and send the reader back |
+| `web/branching.html` | `story-branching.ink` | Really branches: side paths rejoin the story, and some lead to unhappy endings where the reader starts over |
+| `web/chart.html`, `web/chartbranching.html` | | Story maps of each version (snapshots, not rebuilt automatically) |
+
 ## Edit, build, play
 
-- Write the story in `story.ink` (all of it is in that one file).
-- Build: `npm run build` (compiles to `web/story.js`)
+- Write the stories in `story.ink` and `story-branching.ink` (one file each).
+- Build: `npm run build` (compiles both into `web/`)
 - Play: open `web/index.html` in a browser, or serve the folder:
   `python -m http.server 8123 --directory web`
 
