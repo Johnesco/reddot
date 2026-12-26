@@ -3,6 +3,7 @@
 Website for **Franklin's Red Dot Adventures™** by Rich Hildreth.
 
 - **Live:** https://franklinsreddotadventures.com (GitHub Pages, from the `reddotadventures.github.io` repo)
+- **Preview from this repo:** https://johnesco.github.io/reddot/ (this repo's remote is `Johnesco/reddot`; the game is at `/reddot/games/reddot/`)
 - **Origin:** a static React (Vite) build first deployed at https://lambent-liger-2c58b8.netlify.app/
 
 ## Layout
@@ -35,6 +36,8 @@ Push to `main`. The workflow builds the games, uploads `_site/` and GitHub Pages
 
 ## Notes
 
+- `web/branching.html`, `web/chart.html` and `web/chartbranching.html` are redirects. The game used to
+  live at the top of `johnesco.github.io/reddot/`, and these keep its old links working.
 - Only the compiled build is here, not the React source. Small text fixes can be made in the
   minified `web/assets/index-*.js`. Anything bigger needs the original Vite project.
 - The contact form opens the visitor's email app (`mailto:`), so it doesn't need a backend.
