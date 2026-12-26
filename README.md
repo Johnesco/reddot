@@ -8,22 +8,29 @@ Website for **Franklin's Red Dot Adventures™** by Rich Hildreth.
 ## Layout
 
 ```
-web/                     The site exactly as served (index.html, assets/, favicon.svg, CNAME)
-scripts/mirror_netlify.py  Re-pulls web/ from the Netlify deploy
-.github/workflows/pages.yml  Publishes web/ to GitHub Pages on every push to main
+web/                         The main site exactly as served (index.html, assets/, favicon.svg, CNAME)
+games/reddot/                Franklin and the Red Dot Ranger interactive story (Ink); see its README
+scripts/build-site.mjs       Builds every game and assembles the full site into _site/
+scripts/mirror_netlify.py    Re-pulls web/ from the Netlify deploy
+.github/workflows/pages.yml  Builds and publishes _site/ to GitHub Pages on every push to main
+archive/                     LOCAL ONLY, not in git: the retired Wix site backup, an old repo
+                             bundle and the book PDF the game was adapted from
 ```
+
+Each folder in `games/` is served at `/games/<name>/`, so the story is at `/games/reddot/`.
 
 ## Preview locally
 
 ```bash
-python -m http.server 8080 --directory web
+node scripts/build-site.mjs
+python -m http.server 8081 --directory _site
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8081 (the story is at http://localhost:8081/games/reddot/).
 
 ## Deploying
 
-Push to `main`. The workflow uploads `web/` and GitHub Pages serves it at the custom domain in
+Push to `main`. The workflow builds the games, uploads `_site/` and GitHub Pages serves it at the custom domain in
 `web/CNAME`. In the repo settings, Pages → Source must be set to **GitHub Actions**.
 
 ## Notes
@@ -33,4 +40,5 @@ Push to `main`. The workflow uploads `web/` and GitHub Pages serves it at the cu
 - The contact form opens the visitor's email app (`mailto:`), so it doesn't need a backend.
 - The page still links to the retired Wix site (`https://www.richhildreth.com/` and
   `/about`, in the "Official website" social card) and uses the `Rich@Richhildreth.com` email.
-- The Wix-era backup is kept locally outside this repo, in `C:\code\franklin-wix-backup`.
+- The Wix-era backup is in `archive/wix/`. That folder is ignored by git, so it exists only on
+  this computer.

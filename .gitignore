@@ -4,3 +4,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# Local-only archive (Wix backup, old bundles, source PDFs): never committed
+archive/
+_site/
