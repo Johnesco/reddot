@@ -110,6 +110,24 @@ div#gameport {
 #loadingpane em {
   animation: pulse 1.5s ease-in-out infinite;
 }
+/* "More below" button: shown while the typing line is off the bottom of the screen. */
+#morebelow {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 8px 18px;
+  border: 1px solid #aa9966;
+  border-radius: 20px;
+  background: #2a2010;
+  color: #e8d090;
+  font: bold 15px Georgia, "Times New Roman", serif;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+}
+#morebelow.show { display: block; }
 </style>
 
 <script src="lib/parchment/jquery.min.js?v=1798281207"></script>
@@ -183,6 +201,30 @@ ThemeListener.init({
       '::-webkit-scrollbar-thumb:hover { background: ' + sb.thumbHover + '; }\n';
   }
 });
+</script>
+
+<button id="morebelow" type="button">&#9660; More below. Click here or scroll down to keep typing.</button>
+<script>
+// Parchment stops at the top of a long passage and ignores typing until the
+// reader scrolls down to the typing line. Show a button while that is so.
+(function() {
+  var btn = document.getElementById('morebelow');
+  function buffer() { return document.querySelector('.BufferWindow'); }
+  function check() {
+    var b = buffer();
+    var more = !!b && b.scrollHeight - b.scrollTop - b.clientHeight > 24;
+    btn.classList.toggle('show', more);
+  }
+  btn.addEventListener('click', function() {
+    var b = buffer();
+    if (!b) return;
+    b.scrollTop = b.scrollHeight;
+    var input = b.querySelector('.Input');
+    if (input) input.focus();
+    check();
+  });
+  setInterval(check, 250);
+})();
 </script>
 
 </body>

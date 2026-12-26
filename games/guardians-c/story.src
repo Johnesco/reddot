@@ -278,7 +278,7 @@ Section 1 - Help, map, riddle, medallions
 
 Help-seeking is an action out of world. Understand "help" or "about" or "commands" or "info" or "instructions" as help-seeking.
 Carry out help-seeking:
-    say "[bold type]How to play[roman type][line break]Type what you want Franklin to do, then press Enter.[paragraph break]NORTH, SOUTH, EAST, WEST (or N, S, E, W), UP, DOWN, IN, OUT: walk that way.[line break]LOOK: describe where you are.[line break]SEARCH: search the place you are in for the medallion.[line break]EXAMINE something (or X something): look at it closely.[line break]RIDDLE: read the riddle you are solving.[line break]MAP: look at the map of the ranch.[line break]HINT: think the riddle over with Ellie.[line break]TALK TO someone: Erin, at the ranch house, knows the ranch well.[line break]MEDALLIONS: see what you have earned.[paragraph break]Other things to try: LOOK UP, LISTEN, WAIT, REST, LOOK UNDER something, LOOK BEHIND something, PUSH something, CALL ERIN.[paragraph break]You cannot lose, and the story never gets stuck."
+    say "[bold type]How to play[roman type][line break]Type what you want Franklin to do, then press Enter.[paragraph break]NORTH, SOUTH, EAST, WEST (or N, S, E, W), UP, DOWN, IN, OUT: walk that way.[line break]LOOK: describe where you are.[line break]SEARCH: search the place you are in for the medallion.[line break]EXAMINE something (or X something): look at it closely.[line break]RIDDLE: read the riddle you are solving.[line break]MAP: look at the map of the ranch.[line break]HINT: think the riddle over with Ellie.[line break]TALK TO someone: Erin, at the ranch house, knows the ranch well.[line break]MEDALLIONS: see what you have earned.[paragraph break]Other things to try: LOOK UP, LISTEN, WAIT, REST, LOOK UNDER something, LOOK BEHIND something, PUSH something, CALL ERIN, TALK TO FRIENDS.[paragraph break]You cannot lose, and the story never gets stuck."
 
 Riddle-reading is an action applying to nothing. Understand "riddle" or "read riddle" or "read the riddle" or "read parchment" or "read scroll" as riddle-reading.
 Carry out riddle-reading:
@@ -288,21 +288,34 @@ Carry out riddle-reading:
         say "The riddle of the Medallion of [value of the stage]:[paragraph break][the riddle][line break]".
 
 Map-viewing is an action applying to nothing. Understand "map" or "unfold map" as map-viewing.
+To decide which room is the map place:
+    if the location is the Barn, decide on the Ranch Yard;
+    if the location is the Steep Trail or the location is the Halfway Ledge or the location is the Summit, decide on the Mountain Foot;
+    if the location is the Overgrown Trail, decide on Friendship Point;
+    decide on the location.
+To decide whether the point is drawn:
+    if point-known is true and the stage is at least 10, yes;
+    no.
 To say spot (R - a room):
-    if the location is R:
+    if the map place is R:
         say "*";
     otherwise:
         say " ".
+To say map pad:
+    if the point is drawn, say "                  ".
+To say map point:
+    if the point is drawn, say "[spot Friendship Point]Friendship Pt .. ".
+[ The columns matter: each upright line must sit above and below the places it joins. ]
 Carry out map-viewing:
-    say "The old map of Los Gatitos Ranch. A star marks where you are.[paragraph break][fixed letter spacing]";
-    say " [spot Cave Mouth]Cave ------ [spot Old Cemetery]Cemetery --- [spot Mountain Foot]Cross Mtn[line break]";
-    say "   |            |             |[line break]";
-    say "   |         [spot Oak Road]Old Oak          |[line break]";
-    say "   |            |             |[line break]";
-    say " [spot Willow Bridge]Bridge - [spot Old Bunkhouse]Bunkhouse - [spot Bell Ruins]Ruins - [spot Ranch Yard]Ranch House - [spot Fishing Pond]Pond[line break]";
-    say "     .                           |[line break]";
-    say "       . . . . . . . . . . .  [spot Southern Pasture]Windmill[line break]";
-    say "[variable letter spacing][line break]North is at the top.[if point-known is true and the stage is 10] Friendship Point is in the hills, west of the bridge.[end if] (To think the riddle over, type HINT.)[line break]".
+    say "The old map of Los Gatitos Ranch is covered in tiny drawings. These are its places and paths. A star marks where you are.[paragraph break][fixed letter spacing]";
+    say "[map pad][spot Cave Mouth]Cave -------------------------- [spot Old Cemetery]Cemetery - [spot Mountain Foot]Cross Mtn[line break]";
+    say "[map pad]   |                                  |          |[line break]";
+    say "[map pad]   |                              [spot Oak Road]Old Oak       |[line break]";
+    say "[map pad]   |                                  |          |[line break]";
+    say "[map point][spot Willow Bridge]Bridge - [spot Old Bunkhouse]Bunkhouse - [spot Bell Ruins]Ruins - [spot Ranch Yard]Ranch House - [spot Fishing Pond]Pond[line break]";
+    say "[map pad]     .                                |[line break]";
+    say "[map pad]        . . . . . . . . . . . .  [spot Southern Pasture]Windmill[line break]";
+    say "[variable letter spacing][line break]North is at the top. The lines and dots are paths.[if the point is drawn] Friendship Point is in the hills, west of the bridge.[end if] (To think the riddle over, type HINT.)[line break]".
 
 Medal-checking is an action applying to nothing. Understand "medallions" or "medals" or "rank" or "stars" as medal-checking.
 Carry out medal-checking:
@@ -418,6 +431,10 @@ Instead of asking someone for something, try talking to the noun.
 Carry out talking to Erin:
     if journal-read is false or friends-met is false:
         say "Erin waves.";
+    otherwise if the young rabbit is in the Willow Bridge:
+        rescue the rabbit;
+    otherwise if the broken pipe is in the Southern Pasture and promise-kept is true:
+        get the pipe mended;
     otherwise:
         count a hint;
         say "You read Erin the riddle.[paragraph break][Erin clue][line break]".
@@ -462,7 +479,7 @@ Encouraging is an action applying to nothing. Understand "encourage" or "encoura
 Carry out encouraging:
     say "'We can do it!' you say. Your friends agree."
 
-Erin-calling is an action applying to nothing. Understand "call erin" or "call for erin" or "call" or "radio erin" or "fetch erin" or "send bandit" or "send bandit for erin" or "send bandit to erin" or "send bandit to get erin" or "send bandit to fetch erin" or "send for erin" or "call for help" or "get help" as erin-calling.
+Erin-calling is an action applying to nothing. Understand "call erin" or "call for erin" or "call" or "radio erin" or "fetch erin" or "send bandit" or "send bandit for erin" or "send bandit to erin" or "send bandit to get erin" or "send bandit to fetch erin" or "send for erin" or "call for help" or "get help" or "get erin" or "find erin" or "tell erin" or "ask erin for help" or "ask erin to help" as erin-calling.
 Using is an action applying to one thing. Understand "use [something]" as using.
 Carry out using: say "You are not sure how to use that here."
 Instead of using the walkie-talkie, try erin-calling.
@@ -486,6 +503,37 @@ Carry out fixing:
     say "That does not need fixing."
 
 Understand "lift [something]" as taking.
+
+Ringing is an action applying to one thing. Understand "ring [something]" as ringing.
+Carry out ringing:
+    say "That does not ring."
+
+Lantern-lighting is an action applying to nothing. Understand "light lantern" or "light the lantern" or "turn on lantern" or "turn on the lantern" or "use lantern" or "get lantern" or "lantern" as lantern-lighting.
+Carry out lantern-lighting:
+    if the location is the Cave Mouth and the stage is 4:
+        if listened is true:
+            say "Your lantern is already lit. (Go IN.)";
+        otherwise:
+            say "You get your lantern ready. Before you go in, it would be wise to find out what is making that sound.";
+    otherwise:
+        say "Your lantern is in your vest. You do not need it out here in the sunshine."
+
+Wayfinding is an action applying to one topic. Understand "go to [text]" as wayfinding.
+Carry out wayfinding:
+    say "You will have to walk there one step at a time. Paths from here: [ways out]. (Type MAP to see the whole ranch.)"
+
+Teaming is an action applying to nothing. Understand "work together" or "ask for help" or "ask friends for help" or "ask friends to help" or "teamwork" or "use lever" or "make lever" as teaming.
+Carry out teaming:
+    if the stage is 9:
+        try talking to the gang;
+    otherwise:
+        try erin-calling.
+
+Understand "where am i" as looking.
+Understand "what do i do" or "what do i do now" or "what now" or "what should i do" or "i am stuck" or "stuck" as help-seeking.
+
+Rule for printing a parser error when the latest parser error is the not a verb I recognise error:
+    say "That is not something the story understands. Type HELP for things to try, or HINT if you are stuck."
 Understand "flip [something]" or "turn over [something]" as turning.
 
 Part 6 - The scenes
@@ -664,6 +712,7 @@ Section 3 - Chapter 2 Patience
 
 The rocks are scenery in the Fishing Pond. Understand "rock" as the rocks. The description is "Hundreds of rocks, scattered all around the pond."
 The rocks are plural-named.
+Understand "stone" or "stones" as the rocks when outcrop-noticed is false.
 The pond water is scenery in the Fishing Pond. Understand "pond" or "shore" or "frogs" or "frog" or "turtle" or "grass" or "surroundings" as the pond water. The description is "Still green water, a grassy shore, and frogs singing all along it."
 The limestone outcrop is scenery. Understand "outcropping" or "stones" or "stone" or "flat" or "loose" or "hollow" as the limestone outcrop. The description is "An outcropping of limestone near the grassy shoreline. There are some loose, flat stones near the top."
 
@@ -755,6 +804,7 @@ Instead of looking under or pushing or pulling or taking or turning or searching
     otherwise:
         say "The lizard would rather not be disturbed again."
 Instead of examining or searching or looking behind the stone wall when the stage is 3, do the wall search.
+Does the player mean looking behind the stone wall: it is very likely.
 Instead of examining the stone wall, say "The old wall has stood here for more than a hundred years. One gap shows where a certain loose stone used to be."
 
 Section 5 - Chapter 4 Courage
@@ -871,13 +921,19 @@ To do the bridge search:
 To rescue the rabbit:
     now rabbit-saved is true;
     now the young rabbit is nowhere;
-    say "You look back at the frightened rabbit. 'The medallion has been waiting for more than a hundred years,' you tell Bandit. 'I think it can wait a little longer.'[paragraph break]You ask Bandit to fly back to the ranch house and get Erin. While waiting, you stay with the rabbit, talking to him and reassuring him that help is on the way.[paragraph break]When Erin arrives, she carefully rescues the rabbit and prepares to take him back to the ranch house to care for his injured leg.[paragraph break]Before leaving, Erin smiles at you. 'Sometimes the most important thing we discover on an adventure isn't what we were looking for.'".
+    if the location is the Willow Bridge:
+        say "You look back at the frightened rabbit. 'The medallion has been waiting for more than a hundred years,' you tell Bandit. 'I think it can wait a little longer.'[paragraph break]You ask Bandit to fly back to the ranch house and get Erin. While waiting, you stay with the rabbit, talking to him and reassuring him that help is on the way.[paragraph break]When Erin arrives, she";
+    otherwise:
+        move the player to the Willow Bridge, without printing a room description;
+        say "'Erin! There is a young rabbit down by the bridge with a hurt leg,' you tell her. 'The medallion has been waiting for more than a hundred years. It can wait a little longer.'[paragraph break]Erin fetches her first-aid bag, and you lead her back to Willow Creek as fast as your paws will go. The rabbit is still trembling among the willow roots.[paragraph break]Erin";
+    say " carefully rescues the rabbit and prepares to take him back to the ranch house to care for his injured leg.[paragraph break]Before leaving, Erin smiles at you. 'Sometimes the most important thing we discover on an adventure isn't what we were looking for.'".
 
 Instead of searching or looking under or taking or pulling or pushing or opening the wooden boards when the stage is 6, do the bridge search.
 Instead of taking or pushing or pulling the young rabbit:
     say "You try to lift the rabbit, who cries out and pulls away. His leg hurts too much to be moved.[paragraph break]'We could make it worse,' says Ellie. 'He needs someone who knows how to help.'"
 Instead of helping or talking to or touching the young rabbit, rescue the rabbit.
 Instead of erin-calling when the young rabbit is in the location, rescue the rabbit.
+Instead of erin-calling in the Ranch Yard when the young rabbit is in the Willow Bridge, rescue the rabbit.
 Instead of waiting when the young rabbit is in the location, say "You sit with the rabbit and talk to him softly. He needs more help than a kitten can give."
 
 Section 8 - Chapter 7 Respect
@@ -969,11 +1025,19 @@ To do the pasture search:
 To get the pipe mended:
     now pipe-fixed is true;
     now the broken pipe is nowhere;
-    say "You call Erin on your walkie-talkie and explain what you have found. While waiting for help, you and your friends clear the fallen branches from around the trough.[paragraph break]When Erin arrives with tools and replacement fittings, you help her complete the repairs. Soon, fresh water begins flowing into the trough. The thirsty cattle gather around and begin drinking.[paragraph break]'Thank you for taking care of your responsibilities,' Erin tells you. 'The animals on this ranch depend on us to do the things we promise to do.'".
+    if the location is the Southern Pasture:
+        say "You call Erin on your walkie-talkie and explain what you have found. While waiting for help, you and your friends clear the fallen branches from around the trough.[paragraph break]When Erin arrives with tools and replacement fittings, you";
+    otherwise:
+        move the player to the Southern Pasture, without printing a room description;
+        say "You explain to Erin what you have found. She fetches her tools and some replacement fittings, and you all walk back out to the southern pasture together. You and your friends clear the fallen branches from around the trough.[paragraph break]Then you";
+    say " help her complete the repairs. Soon, fresh water begins flowing into the trough. The thirsty cattle gather around and begin drinking.[paragraph break]'Thank you for taking care of your responsibilities,' Erin tells you. 'The animals on this ranch depend on us to do the things we promise to do.'".
 
 Instead of fixing or pushing or pulling or taking or turning the broken pipe:
     say "You shove the two ends of the pipe together. Water sprays out sideways, straight up your nose, and the pipe comes apart worse than before.[paragraph break]Some jobs need tools, and somebody who knows how to use them."
 Instead of erin-calling in the Southern Pasture when the broken pipe is in the location, get the pipe mended.
+Instead of erin-calling in the Ranch Yard when the broken pipe is in the Southern Pasture and promise-kept is true, get the pipe mended.
+Instead of fixing the water trough when the broken pipe is in the location, say "The trough itself is sound. It is the pipe that feeds it that is broken."
+Instead of fixing the cattle when the broken pipe is in the location, say "The cattle are only thirsty. It is the pipe that feeds their trough that is broken."
 Instead of searching or examining the old windmill when the stage is 8, do the pasture search.
 Instead of examining or searching the water trough when the stage is 8 and scene-on is false, do the pasture search.
 
@@ -1010,6 +1074,14 @@ To make the plan:
     pose the question.
 
 Instead of pushing or pulling or taking or turning the fallen timber, shove at the timber.
+Instead of ringing the iron bell:
+    if the medal count is at least 9:
+        say "You tap the bell with one claw. It gives a small, proud ring.";
+    otherwise:
+        say "You thump the bell with your paw. Lying on its side in the grass, it can only answer with a dull clunk. Long ago, its voice carried across the whole ranch.".
+Instead of pushing or pulling or taking or turning the iron bell:
+    say "The bell is far too heavy for one kitten to move[if the stage is 9 and scene-on is true], and the red star is on the foundation stone, under the fallen timber[end if]."
+Instead of looking under or searching the iron bell when the stage is 9, do the ruins search.
 Instead of searching or examining or taking or pushing or pulling or opening the foundation stone when the stage is 9, do the ruins search.
 
 Section 11 - Chapter 10 Loyalty
@@ -1028,6 +1100,9 @@ To do the point search:
 
 Instead of examining or searching or looking under or looking behind or pushing or pulling or rubbing the limestone bench when the stage is 10, do the point search.
 Instead of tidying in Friendship Point when the stage is 10, do the point search.
+Instead of entering or climbing the limestone bench:
+    say "You hop up onto the old bench. The stone is cool and mossy, and the whole ranch is spread out below.[if the stage is 10][paragraph break]'Beneath a seat of weathered stone,' Ellie reminds you.[end if]".
+Instead of resting in Friendship Point, try entering the limestone bench.
 
 To play the finale:
     say "[bold type]Epilogue: The Legacy of the Guardians[roman type][paragraph break]You carefully open the scroll and read the handwritten message left by William Forest Brocket.[paragraph break][italic type]To those who have completed this journey,[paragraph break]If you have found these ten medallions but have lost your friends along the way, you have missed the greatest treasure of all.[paragraph break]The strength of Los Gatitos Ranch has never been found in its land, its buildings or its wealth. It is found in those who remain faithful to one another.[paragraph break]Carry these values with you wherever your adventures may lead, and you shall truly be Guardians of Los Gatitos.[paragraph break]Captain William Forest Brocket[roman type][paragraph break]You carefully fold the letter and place it back inside the box. You sit on the old stone bench with Ellie and Simon while Bandit perches beside you. Together, you watch the sun slowly disappear beyond the Texas Hill Country.[paragraph break]You think about everything you have learned.[paragraph break]Curiosity taught you to ask questions.[line break]Patience taught you to slow down.[line break]Perseverance taught you not to give up.[line break]Courage taught you to face your fears.[line break]Honesty taught you to recognize the truth.[line break]Compassion taught you to care for others.[line break]Respect taught you to recognize the worth of every individual.[line break]Responsibility taught you to keep your promises.[line break]Teamwork taught you to recognize the strengths of others.[line break]And loyalty taught you never to leave a friend behind.[paragraph break]You have found ten medallions, but you have discovered something far more valuable.[paragraph break]You look at your friends and smile. The real treasure of the Guardians of Los Gatitos was never gold or silver. It was the friendships you shared, the values you lived by and the promises you kept to one another.[paragraph break]More than a hundred years have passed since Captain Brocket hid the medallions, but the values of the Guardians have not been forgotten. Their legacy lives on through a new generation.[paragraph break]What was good enough for the Guardians of Los Gatitos would be good enough for the Red Dot Rangers.[paragraph break][bold type]You have earned all ten medallions. You are a Guardian of Los Gatitos![roman type][line break]";

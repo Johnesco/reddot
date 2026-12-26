@@ -32,3 +32,5 @@ ranch, search each place), but written in Inform 7: the reader types what Frankl
 
 - `web/lib/parchment/` is the Parchment web interpreter (MIT License) and the encoded story
 - `web/index.html` is a copy of the generated `web/play.html`
+- `web/play.html` has one hand edit, the "More below" button near the end. `build.py` keeps it,
+  but running `setup_web.py --force` would write over it.
