@@ -37,8 +37,9 @@
 VAR chapter = 1          // which medallion the friends are looking for (1 to 10)
 VAR found = 0            // how many medallions have been found
 
-VAR here = "yard"        // where the friends are standing: yard, oak, pond, mountain,
-                         // cave, bunkhouse, bridge, cemetery, windmill or bell
+VAR here = "barn"        // where the friends are: barn (the prologue), yard, oak, pond,
+                         // mountain, cave, bunkhouse, bridge, cemetery, windmill, bell
+                         // or point. The page shows it as a heading on every page.
 VAR whoas = 0            // wrong turns in the whole story (Whoa cards shown)
 VAR hints = 0            // riddles on which a hint was used
 VAR ch_whoas = 0         // wrong turns in this chapter
@@ -657,6 +658,7 @@ The ranch house is just to the east. Behind the barn, to the west, stands the ol
 -> around
 
 === point ===
+~ here = "point"
 -> ch10
 
 // ---------------------------------------------------------------------------

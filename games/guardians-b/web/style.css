@@ -225,6 +225,15 @@ body {
 #story p:not(.riddle) + p.riddle { padding-top: .5em; border-top-right-radius: 8px; }
 #story p.riddle:has(+ p:not(.riddle)), #story p.riddle:last-child { padding-bottom: .5em; border-bottom-right-radius: 8px; }
 
+/* Option B: where the friends are, at the top of every page */
+#where {
+  margin: 0 0 .9em; padding: .25em 0 .35em;
+  font: bold .82rem/1.2 "Segoe UI", Arial, sans-serif; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--red); border-bottom: 2px solid var(--brass);
+}
+#where::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .5em; border-radius: 50%; background: var(--red); }
+#where[hidden] { display: none; }
+
 /* Option B: the trail map above the choices */
 #trail { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 12px 6px;
   background: radial-gradient(ellipse at center, #fbf1d8 55%, #e9d5a6 100%); }

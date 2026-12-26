@@ -368,6 +368,11 @@
     hud.hidden = !!storyEl.querySelector("p.title");
     // The links to the other versions of the game show only on the title page.
     const onTitle = !!storyEl.querySelector("p.title");
+    // The place the friends are in, at the top of every page of the story.
+    const whereEl = document.getElementById("where");
+    const n = PLACE_KEYS.indexOf(v["here"]);
+    whereEl.textContent = n >= 0 ? PLACES[n] : v["here"] === "barn" ? "The barn" : "The ranch house";
+    whereEl.hidden = onTitle;
     document.getElementById("levels").hidden = !onTitle;
     // On the title page the three level buttons stand in for the story's own
     // "Start the story" choice, which stays hidden.

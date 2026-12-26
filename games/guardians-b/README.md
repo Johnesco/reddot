@@ -13,6 +13,7 @@ The reader solves ten riddles to find ten medallions hidden on Los Gatitos Ranch
   arrow on a compass, in the cell for its direction (written in the story as
   "North: The old oak by the road"). While they walk, a trail map takes the place of
   the picture and shows where they are. Pictures are for the scenes at each place.
+- **Where you are.** The name of the place the friends are in heads every page.
 - **Searching.** "Search here for the medallion" starts the chapter if the riddle means that
   place. Searching the wrong place costs nothing. After a medallion is found, the friends
   set out for the next one from where they are standing.
