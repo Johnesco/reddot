@@ -56,7 +56,7 @@ function check(name, ok, detail) {
 }
 
 const best = play(scripted([
-  "The leather-bound journal", "\"Of course!", "Look up.", "Stop. Sit still", "Stop to catch", "Encourage one another",
+  "Open the leather-bound journal", "Look up.", "Stop. Sit still", "Stop to catch", "Encourage one another",
   "Look more closely", "Stand still and listen", "Look at the old mirror", "A young kitten", "Go to the rabbit",
   "Send Bandit", "Walk softly", "Put the treasure hunt on hold", "The old monument", "\"I promised Erin",
   "Call Erin", "Ask all the friends", "Bandit, from the air", "Franklin and Ellie push down", "\"We started this adventure",
@@ -66,7 +66,7 @@ check("best path earns ten stars", best.found === 10 && best.stars === 10 && bes
 check("best path shows the full ending", best.text.includes("good enough for the Red Dot Rangers"));
 
 const worst = play(scripted([
-  "The leather-bound journal", "\"Sorry.", "There is nothing here", "Flip more rocks", "This is too hard", "Stop to catch",
+  "Open the leather-bound journal", "There is nothing here", "Flip more rocks", "This is too hard", "Stop to catch",
   "Encourage one another", "Look more closely", "Run!", "Look at the old mirror", "The bravest", "Get the medallion first",
   "Send Bandit", "Race between", "Find the medallion first", "The old monument", "\"Good idea.", "Franklin pushes the timber",
   "Bandit, from the air", "Everybody pushes", "\"I'll be quick",

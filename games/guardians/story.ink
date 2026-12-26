@@ -39,7 +39,6 @@ VAR s_loyalty = 0
 
 VAR rank_name = "Seeker" // kept up to date for the page to show
 VAR wrong_trips = 0      // wrong places visited in this chapter
-VAR refused = 0          // 1 if Franklin told Simon and Bandit not to come
 VAR gave_up_oak = 0      // 1 if Franklin walked away from the oak
 VAR flips = 0            // rocks flipped in a hurry at the pond
 VAR turned_back = 0      // 1 if the friends gave up on the mountain
@@ -255,18 +254,15 @@ Ten medallions are hidden on Los Gatitos Ranch. Solve the riddles to find them, 
 Prologue: The Forgotten Chest # CLASS: chapter
 While searching for a new mystery to solve, Franklin discovers an old wooden chest hidden beneath the floorboards of the barn.
 Inside the chest are an aged map, a leather-bound journal, a brass compass and a mysterious medallion bearing a single red star.
-What does Franklin look at?
+Franklin carefully unfolds the map. It is a map of Los Gatitos Ranch, although he has to look closely to recognize it. The ranch house and barn are there, but the familiar oak tree near the house is little more than a sapling, and much of what is now pasture is still covered with trees.
 - (opts)
-* [The aged map]
-    Franklin carefully unfolds the map. It is a map of Los Gatitos Ranch, although he has to look closely to recognize it. The ranch house and barn are there, but the familiar oak tree near the house is little more than a sapling, and much of what is now pasture is still covered with trees.
-    -> opts
-* [The brass compass]
+* [Look at the brass compass]
     The compass is heavy and cool in his paws. Its needle swings, trembles and settles on north, just as it did for whoever carried it long ago.
     -> opts
-* [The medallion with the red star]
+* [Look at the medallion with the red star]
     The medallion is bronze, worn smooth at the edges. The red star in its center is the same star Franklin wears on his own Ranger hat. He wonders who wore it first.
     -> opts
-+ [The leather-bound journal] -> journal
++ [Open the leather-bound journal] -> journal
 
 === journal ===
 # CLEAR
@@ -307,16 +303,6 @@ Erin waves from the porch of the ranch house. "Franklin! Don't forget to check t
 "I promise!" Franklin calls back.
 In the yard they meet Simon the field mouse and Bandit the grackle. "Where are you two going in such a hurry?" asks Simon.
 "We're going on a treasure hunt!" Franklin announces. Naturally, Simon and Bandit want to join the adventure.
-+ ["Of course! The more friends, the better."] -> joined
-+ ["Sorry. This is Ranger business."] -> not_joined
-
-=== joined ===
-Simon squeaks with delight and Bandit turns a loop in the air. Now they are four.
-+ [Unfold the map] -> map
-
-=== not_joined ===
-~ refused = 1
-Simon's ears droop. Bandit ruffles his feathers and looks away. Franklin feels a small pinch inside, but he tucks the journal under his arm and walks on with Ellie.
 + [Unfold the map] -> map
 
 // ---------------------------------------------------------------------------
@@ -556,20 +542,9 @@ There is a hole in the trunk, just above a big branch. It was there the whole ti
 + [Take a closer look] -> hole
 
 = hole
-{ refused: -> no_helpers }
 Bandit flies up to investigate. "I can see something inside, but the opening is too small for me to get a good look."
 "Let me try," says Simon. "I'm small enough to fit through."
 + [Let Simon try] -> box
-
-= no_helpers
-Franklin climbs to the big branch and peers in. Something is in there, but his paw will not reach it and his head will not fit. Ellie tries too. No luck.
-"You know who is small enough to fit through there?" says Ellie. "Simon. And you know who could have spotted this hole from the air in two seconds?"
-Franklin's ears go flat. He knows.
-+ [Go back, say sorry, and ask Simon and Bandit to help]
-    Franklin finds Simon and Bandit in the yard. "I was wrong," he says. "It isn't a real adventure without you. Will you come?"
-    Simon thinks about it for almost one whole second. "Yes!"
-    Soon all four friends are standing under the old oak.
-    ++ [Let Simon try] -> box
 
 = box
 Simon climbs the tree and carefully squeezes through the opening. A few moments later, he emerges carrying a small, weathered metal box.
@@ -1136,7 +1111,6 @@ Unfortunately, a large wooden timber blocks access to the stone.
 "A Ranger ought to be strong enough," Franklin mutters, and throws his whole weight against the timber again.
 It rocks, slips, and thumps down a hair from his tail. Everyone jumps.
 "Franklin," says Ellie, "there are four of us standing here."
-{ refused: Franklin remembers this morning, when he thought a treasure hunt was Ranger business. He has been wrong about that twice now. }
 + [Ask all the friends what they think] -> plan
 
 = plan

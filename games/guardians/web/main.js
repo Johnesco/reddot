@@ -7,6 +7,8 @@
   const medalsEl = document.getElementById("medals");
   const statusEl = document.getElementById("status");
   const restartBtn = document.getElementById("restart");
+  const pin = document.getElementById("pin");
+  const pinText = document.getElementById("pin-text");
 
   // The ten values, in the order the medallions are found. Each has a
   // matching variable in story.ink (s_curiosity and so on).
@@ -15,15 +17,24 @@
 
   // Progress is kept in the browser so a reader can come back later.
   // Change the number if story.ink changes in a way old saves can't follow.
-  const SAVE_KEY = "guardians-of-los-gatitos-save-1";
+  const SAVE_KEY = "guardians-of-los-gatitos-save-3";
+
+  // The places on the map, in the order their medallions are found.
+  // Must match the choice text in the map knot of story.ink.
+  const PLACES = ["The old oak by the road", "The fishing pond", "Cross Mountain", "Whispering Shadows Cave",
+    "The old bunkhouse", "The Willow Creek bridge", "The old cemetery", "The old windmill",
+    "The ruins beside the barn", "Friendship Point"];
 
   let story;
   let ended = false;
+  // The riddle being solved: { chapter, html }. Kept so it can be read on any page.
+  let riddle = null;
 
   function start() {
     try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* private mode */ }
     story = new inkjs.Story(storyContent);
     storyEl.innerHTML = "";
+    riddle = null;
     continueStory();
   }
 
@@ -56,8 +67,10 @@
       storyEl.appendChild(p);
     }
     choicesEl.classList.toggle("grid", grid);
+    rememberRiddle();
     showChoices();
     updateHud();
+    updatePin();
     page.scrollTop = 0;
     save();
   }
@@ -69,23 +82,52 @@
     art.src = src;
   }
 
+  // When a page shows a riddle, keep a copy for the pinned panel.
+  function rememberRiddle() {
+    const lines = storyEl.querySelectorAll("p.riddle");
+    if (!lines.length) return;
+    riddle = {
+      chapter: story.variablesState["chapter"],
+      html: Array.from(lines, p => p.outerHTML).join(""),
+    };
+  }
+
+  // The pinned riddle: offered on every page from when a riddle is first read
+  // until its medallion is found, except on pages that already show it.
+  function updatePin() {
+    const solving = riddle && riddle.chapter === story.variablesState["chapter"];
+    const onPage = !!storyEl.querySelector("p.riddle");
+    pin.hidden = !solving || onPage || ended;
+    pin.open = false;
+    pinText.innerHTML = solving ? riddle.html : "";
+  }
+
   function addButton(text, onclick) {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = text;
     b.onclick = onclick;
     choicesEl.appendChild(b);
+    return b;
   }
 
   function showChoices() {
     choicesEl.innerHTML = "";
+    const found = story.variablesState["found"];
     story.currentChoices.forEach(choice => {
-      addButton(choice.text, () => {
+      const b = addButton(choice.text, () => {
         // Only CLEAR tags wipe the page, so the text that follows a
         // choice can stay on the same page.
         story.ChooseChoiceIndex(choice.index);
         continueStory();
       });
+      // On the map, dim the places whose medallion has already been found.
+      const place = PLACES.indexOf(choice.text);
+      if (place >= 0 && place < found) {
+        b.classList.add("solved");
+        b.title = "The medallion here has been found";
+        b.setAttribute("aria-label", choice.text + " (medallion already found here)");
+      }
     });
     // The story has ended (-> END): offer a fresh start.
     if (!story.currentChoices.length) addButton("Play again", start);
@@ -122,6 +164,7 @@
         html: storyEl.innerHTML,
         image: art.getAttribute("src") || "",
         grid: choicesEl.classList.contains("grid"),
+        riddle: riddle,
       }));
     } catch (e) { /* storage unavailable: the game still works, it just won't resume */ }
   }
@@ -138,8 +181,11 @@
       storyEl.innerHTML = saved.html;
       if (saved.image) setImage(saved.image);
       choicesEl.classList.toggle("grid", !!saved.grid);
+      riddle = saved.riddle || null;
+      rememberRiddle();
       showChoices();
       updateHud();
+      updatePin();
       return true;
     } catch (e) {
       return false;

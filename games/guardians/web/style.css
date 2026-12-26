@@ -115,6 +115,32 @@ body {
     linear-gradient(90deg, rgba(0,0,0,.08), transparent 30px),
     var(--paper);
 }
+/* The riddle being solved, kept at the top of every page until it is solved */
+#pin {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  margin-bottom: 1em;
+  background: #fff7e3;
+  border: 2px solid var(--brass);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  font-size: clamp(.95rem, 1.2vw, 1.05rem);
+}
+#pin[hidden] { display: none; }
+#pin summary {
+  cursor: pointer;
+  padding: .5em .9em;
+  font-weight: bold;
+  color: var(--leather);
+}
+#pin summary:hover, #pin summary:focus-visible { background: #f6e3b4; outline: none; border-radius: 8px; }
+#pin[open] summary { border-bottom: 1px solid var(--brass); }
+#pin-text { padding: .6em 1em .7em; max-height: 45vh; overflow-y: auto; }
+#pin-text p { margin: 0; font-style: italic; line-height: 1.45; }
+#pin-text p.gap { padding-top: .7em; }
+
 /* Centre short pages without cutting off the top of long ones */
 #story { margin-top: auto; }
 #choices { margin-bottom: auto; }
@@ -223,6 +249,10 @@ body {
 #choices.grid { display: grid; grid-template-columns: 1fr 1fr; }
 #choices.grid button { padding: .55em .8em; font-size: clamp(.92rem, 1.15vw, 1rem); }
 #choices.grid button:hover, #choices.grid button:focus-visible { transform: none; }
+/* Places whose medallion is already found: still open to visit, but quieter */
+#choices button.solved { border-style: dashed; border-color: #b9a88c; background: transparent; color: #8a7558; }
+#choices button.solved::after { content: " ★"; color: var(--bronze); }
+#choices button.solved:hover, #choices button.solved:focus-visible { background: #efe2c4; color: var(--ink); }
 
 /* Phones / narrow screens: picture on top, words below */
 @media (max-width: 760px) {
