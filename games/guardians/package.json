@@ -1,0 +1,14 @@
+{
+  "name": "guardians-of-los-gatitos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Legacy of the Guardians of Los Gatitos: an Ink interactive story",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node test.mjs"
+  },
+  "devDependencies": {
+    "inkjs": "^2.4.0"
+  }
+}

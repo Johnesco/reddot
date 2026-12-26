@@ -11,6 +11,7 @@ Website for **Franklin's Red Dot Adventures™** by Rich Hildreth.
 ```
 web/                         The main site exactly as served (index.html, assets/, favicon.svg, CNAME)
 games/reddot/                Franklin and the Red Dot Ranger interactive story (Ink); see its README
+games/guardians/             The Legacy of the Guardians of Los Gatitos interactive story (Ink); see its README
 scripts/build-site.mjs       Builds every game and assembles the full site into _site/
 scripts/mirror_netlify.py    Re-pulls web/ from the Netlify deploy
 .github/workflows/pages.yml  Builds and publishes _site/ to GitHub Pages on every push to main
