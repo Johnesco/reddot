@@ -8,3 +8,6 @@ Thumbs.db
 # Local-only archive (Wix backup, old bundles, source PDFs): never committed
 archive/
 _site/
+
+# Source manuscripts stay local; never commit them
+*.pdf

@@ -36,6 +36,11 @@ Push to `main`. The workflow builds the games, uploads `_site/` and GitHub Pages
 
 ## Notes
 
+- **Games page:** `web/games/index.html` lists the games. To add one, copy a `<li class="game">` block
+  there and put the game in `games/<name>/`.
+- **Two hand edits to the compiled build** add the Games menu item: a `Games` link in the nav inside
+  `web/assets/index-*.js`, and one-line menu sizing rules appended to the end of `web/assets/index-*.css`.
+  Re-running `scripts/mirror_netlify.py` would overwrite both, so they would need redoing.
 - `web/branching.html`, `web/chart.html` and `web/chartbranching.html` are redirects. The game used to
   live at the top of `johnesco.github.io/reddot/`, and these keep its old links working.
 - Only the compiled build is here, not the React source. Small text fixes can be made in the

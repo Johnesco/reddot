@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fbf1dc">
+  <meta name="description" content="Play games and interactive stories from Franklin's Red Dot Adventures by Rich Hildreth.">
+  <title>Games | Franklin's Red Dot Adventures</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Alfa+Slab+One&family=Bree+Serif&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #fdf6e8; --card: #fffaf0; --ink: #3f2814; --brown: #6b4423;
+      --red: #b3261e; --red-dk: #741610; --navy: #1d2b4f; --gold: #e9a23b; --gold-dk: #a86a12;
+      --pad: clamp(18px, 4.5vw, 56px);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 17px/1.6 Nunito, "Segoe UI", Arial, sans-serif; }
+    .wrap { width: min(100%, 1200px); margin-inline: auto; padding-inline: var(--pad); }
+    a { color: var(--red); }
+
+    header { background: #fdf6e8; border-bottom: 4px solid var(--brown); position: sticky; top: 0; z-index: 10; }
+    .header-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 8px; }
+    .brand { text-decoration: none; line-height: 1.1; }
+    .brand b { display: block; font: 400 23px/1.1 "Alfa Slab One", Rye, Georgia, serif; color: var(--navy); }
+    .brand b span { color: var(--red); }
+    .brand small { font-weight: 800; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--brown); }
+    nav { display: flex; gap: clamp(12px, 2vw, 24px); align-items: center; font: 400 19px/1 "Bree Serif", Georgia, serif; }
+    nav a { text-decoration: none; padding: 10px 0; }
+    nav a[aria-current] { border-bottom: 3px solid var(--gold); color: var(--navy); }
+
+    .intro { padding: clamp(32px, 6vw, 64px) 0 8px; }
+    h1 { font: 400 clamp(36px, 6vw, 54px)/1.05 "Alfa Slab One", Rye, Georgia, serif; color: var(--navy); margin: 0 0 12px; }
+    h1 span { color: var(--red); }
+    .intro p { margin: 0; max-width: 60ch; font-size: 19px; }
+
+    .games { list-style: none; margin: 0; padding: clamp(24px, 4vw, 40px) 0 72px; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+    .game { background: var(--card); border: 3px solid var(--brown); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 0 #6b442333; }
+    .game img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; display: block; border-bottom: 3px solid var(--brown); }
+    .game-body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .kind { font-weight: 800; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--brown); }
+    h2 { font: 400 25px/1.15 "Alfa Slab One", Rye, Georgia, serif; color: var(--navy); margin: 0; }
+    .game p { margin: 0; }
+    .actions { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font: 400 17px/1 "Bree Serif", Georgia, serif; text-decoration: none; background: var(--red); color: #fff; box-shadow: 0 5px 0 var(--red-dk); transition: transform .15s; }
+    .btn.alt { background: var(--gold); color: var(--ink); box-shadow: 0 5px 0 var(--gold-dk); }
+    .btn:hover, .btn:focus-visible { transform: translateY(-2px); }
+    a:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+
+    .soon { border-style: dashed; background: transparent; box-shadow: none; justify-content: center; text-align: center; min-height: 220px; }
+    .soon h2 { color: var(--brown); }
+
+    footer { border-top: 4px solid var(--brown); padding: 22px 0 32px; font-size: 15px; }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <b>Rich <span>Hildreth</span></b>
+        <small>Franklin's Red Dot Adventures™</small>
+      </a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../#books">Books</a>
+        <a href="./" aria-current="page">Games</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Franklin's <span>Games</span></h1>
+      <p>Step into the stories. In these games you help Franklin decide what to do next.</p>
+    </section>
+
+    <!-- To add a game: copy one <li class="game"> block and change its picture, text and links.
+         Each game lives in its own folder, games/<name>/, and is served at /games/<name>/. -->
+    <ul class="games">
+      <li class="game">
+        <img src="reddot/images/p01.jpg" alt="Franklin the kitten dressed as a Texas Ranger, with a cowboy hat and a star badge">
+        <div class="game-body">
+          <span class="kind">Interactive story</span>
+          <h2>Franklin and the Red Dot Ranger</h2>
+          <p>A mysterious red light keeps getting away. Help Franklin think like a Texas Ranger and crack the case.</p>
+          <div class="actions">
+            <a class="btn" href="reddot/">Play the story</a>
+            <a class="btn alt" href="reddot/branching.html">Branching version</a>
+          </div>
+        </div>
+      </li>
+
+      <li class="game soon">
+        <div class="game-body">
+          <span class="kind">Coming soon</span>
+          <h2>A new adventure</h2>
+          <p>Another game is on its way. Check back soon!</p>
+        </div>
+      </li>
+    </ul>
+  </main>
+
+  <footer>
+    <div class="wrap">© Rich Hildreth. Franklin's Red Dot Adventures™. <a href="../">Back to the main site</a></div>
+  </footer>
+</body>
+</html>
