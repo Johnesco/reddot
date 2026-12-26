@@ -7,26 +7,38 @@
 //     on the ranch to look. Wrong places cost nothing.
 //   * Two helpers live on the map: "Study the old map" (a gentle clue) and
 //     "The ranch house" (Erin gives a plain one).
-//   * Finding a medallion is not the same as earning it. Each chapter has one
-//     moment where Franklin can show the medallion's value. If he does, the
-//     medallion's star is earned (s_curiosity = 1 and so on).
-//   * The story can never get stuck and never has to be restarted. The ending
-//     changes with the number of stars earned.
+//   * Each chapter has one moment where Franklin can go wrong. A wrong choice
+//     shows a "Whoa there, partner" card that says why, and the reader chooses
+//     again. The wrong choice is gone from the list, so nobody gets stuck.
+//   * A medallion is either found or not yet found. Finding it earns it in
+//     full, however many wrong turns or hints it took (s_curiosity = 1 and
+//     so on). Rank follows the medallions found (Seeker, Tenderfoot, Scout,
+//     Ranger, Guardian).
+//   * Wrong turns and hints are only counted, and the count is shown once,
+//     at the very end. Wrong turns are the Whoa cards. Hints are "Study the
+//     old map" and the ranch house, counted once per riddle. Looking in a
+//     wrong place costs nothing. The last riddle needs the map, so no hint
+//     is counted there.
 //
 // TAGS (read by web/main.js)
 //   # CLEAR                    start a fresh page
 //   # IMAGE: images/name.jpg   show an illustration
-//   # CLASS: name              style a line (title, riddle, badge, letter...)
+//   # CLASS: name              style a line (title, riddle, badge, whoa, letter...)
 //   # GRID                     show this page's choices as a compact grid
 //   # ENDING: good             marks the last page
 //
 // The page also reads these variables to draw the row of medallions:
-//   found, rank(), and the ten s_ variables below.
+//   found, rank_name, whoas, hints, and the ten s_ variables below.
 
 VAR chapter = 1          // which medallion the friends are looking for (1 to 10)
 VAR found = 0            // how many medallions have been found
 
-VAR s_curiosity = 0      // 1 once the star on that medallion is earned
+VAR whoas = 0            // wrong turns in the whole story (Whoa cards shown)
+VAR hints = 0            // riddles on which a hint was used
+VAR ch_whoas = 0         // wrong turns in this chapter
+VAR ch_hinted = 0        // 1 if a hint was used on this chapter's riddle
+
+VAR s_curiosity = 0      // 1 once that medallion has been found and earned
 VAR s_patience = 0
 VAR s_perseverance = 0
 VAR s_courage = 0
@@ -39,9 +51,7 @@ VAR s_loyalty = 0
 
 VAR rank_name = "Seeker" // kept up to date for the page to show
 VAR wrong_trips = 0      // wrong places visited in this chapter
-VAR gave_up_oak = 0      // 1 if Franklin walked away from the oak
 VAR flips = 0            // rocks flipped in a hurry at the pond
-VAR turned_back = 0      // 1 if the friends gave up on the mountain
 VAR alone_tries = 0      // times Franklin tried to move the timber alone
 VAR point_known = 0      // 1 once Friendship Point has been found on the map
 
@@ -84,27 +94,53 @@ VAR point_known = 0      // 1 once Friendship Point has been found on the map
 }
 ~ return ""
 
+=== function set_star(n) ===
+{ n:
+- 1: ~ s_curiosity = 1
+- 2: ~ s_patience = 1
+- 3: ~ s_perseverance = 1
+- 4: ~ s_courage = 1
+- 5: ~ s_honesty = 1
+- 6: ~ s_compassion = 1
+- 7: ~ s_respect = 1
+- 8: ~ s_responsibility = 1
+- 9: ~ s_teamwork = 1
+- 10: ~ s_loyalty = 1
+}
+
+// Rank follows the medallions found.
 === function rank() ===
 {
-- stars() >= 10: ~ return "Guardian"
-- stars() >= 7: ~ return "Ranger"
-- stars() >= 4: ~ return "Scout"
-- stars() >= 1: ~ return "Tenderfoot"
+- found >= 10: ~ return "Guardian"
+- found >= 7: ~ return "Ranger"
+- found >= 4: ~ return "Scout"
+- found >= 1: ~ return "Tenderfoot"
 }
 ~ return "Seeker"
+
+// A wrong turn. Shows the card, then the story goes back to the same choice.
+// Use it as:   * [the wrong choice] -> whoa("why to think again") -> label
+=== whoa(why) ===
+~ whoas += 1
+~ ch_whoas += 1
+Whoa there, partner! # CLASS: whoa-title
+{why} # CLASS: whoa
+->->
 
 // Called (as a tunnel) each time a medallion is found.
 === award ===
 ~ found = chapter
-~ rank_name = rank()
-{ star(chapter):
-    Star earned! Franklin showed {value_name(chapter)}. # CLASS: badge
-- else:
-    Franklin found the medallion, but he has not yet shown {value_name(chapter)}. Its star stays dull. # CLASS: badge dull
+~ set_star(chapter)
+Franklin has earned the Medallion of {value_name(chapter)}! # CLASS: badge
+{ rank() != rank_name:
+    Franklin is promoted to {rank()}! # CLASS: promo
 }
-Medallions found: {found} of 10. Stars earned: {stars()}. Rank: {rank()}. # CLASS: tally
+~ rank_name = rank()
+Medallions earned: {found} of 10. # CLASS: tally
 ~ chapter += 1
 ~ wrong_trips = 0
+~ ch_whoas = 0
+~ ch_hinted = 0
 ->->
 
 // Printed after a visit to a place the riddle does not mean.
@@ -245,7 +281,7 @@ Medallions found: {found} of 10. Stars earned: {stars()}. Rank: {rank()}. # CLAS
 # IMAGE: images/chest.jpg
 The Legacy of the Guardians of Los Gatitos # CLASS: title
 A Franklin's Red Dot Adventures story. # CLASS: subtitle
-Ten medallions are hidden on Los Gatitos Ranch. Solve the riddles to find them, and help Franklin earn the star on each one.
+Ten medallions are hidden on Los Gatitos Ranch. Solve the riddles to find them all, and help Franklin become a Guardian of Los Gatitos.
 + [Start the story] -> chest
 
 === chest ===
@@ -335,6 +371,10 @@ Where should the friends look? # CLASS: ask
 # CLEAR
 # IMAGE: images/map.jpg
 Franklin spreads the old map on the ground and the friends put their heads together.
+{ chapter != 10 and ch_hinted == 0:
+    ~ hints += 1
+    ~ ch_hinted = 1
+}
 { chapter:
 - 1:
     "One line at a time," says Ellie. "What stands without feet and has roots that reach deep into the ground?"
@@ -379,6 +419,10 @@ Franklin spreads the old map on the ground and the friends put their heads toget
 # CLEAR
 # IMAGE: images/map.jpg
 Erin is on the porch of the ranch house. Franklin reads her the riddle.
+{ chapter != 10 and ch_hinted == 0:
+    ~ hints += 1
+    ~ ch_hinted = 1
+}
 { chapter:
 - 1:
     "Roots and no feet? That's a tree," says Erin. "And if it watched the wagons come and go, it must be the old oak by the road. That tree is more than two hundred years old."
@@ -516,7 +560,6 @@ The old oak stands by the road, just as it has for more than two hundred years. 
 === ch1 ===
 # CLEAR
 # IMAGE: images/oak.jpg
-{ gave_up_oak: -> second_look }
 The old oak by the road is enormous. Erin says it is more than two hundred years old, and wagons used to travel along this road long before there were automobiles.
 Franklin circles the great roots. He finds acorns, a beetle and a great deal of moss, but no treasure.
 - (opts)
@@ -525,21 +568,10 @@ Franklin circles the great roots. He finds acorns, a beetle and a great deal of 
     "The riddle says the tree holds the secret," says Ellie. "It doesn't say the dirt does."
     -> opts
 + [Look up. Search every branch and knot of the tree.]
-    ~ s_curiosity = 1
     Franklin steps back and looks up, one branch at a time. Then he notices something unusual.
     "Look! There's a hole in the trunk just above that big branch."
     -> hole
-+ [There is nothing here. It must be a different tree.]
-    ~ gave_up_oak = 1
-    ~ wrong_trips += 1
-    Franklin sighs and rolls up the map. There are a great many trees on Los Gatitos Ranch.
-    ++ [Back to the map] -> map
-
-= second_look
-The friends come back to the old oak by the road. Ellie flops onto her back in the grass to rest.
-"Franklin," she says, pointing straight up. "What is that?"
-There is a hole in the trunk, just above a big branch. It was there the whole time. Franklin had stopped looking before he had asked every question.
-+ [Take a closer look] -> hole
+* [There is nothing here. It must be a different tree.] -> whoa("A Ranger does not give up on a clue after one look. Franklin has searched the ground, but he has not looked everywhere yet. Where has he not looked?") -> opts
 
 = hole
 Bandit flies up to investigate. "I can see something inside, but the opening is too small for me to get a good look."
@@ -550,11 +582,7 @@ Bandit flies up to investigate. "I can see something inside, but the opening is 
 Simon climbs the tree and carefully squeezes through the opening. A few moments later, he emerges carrying a small, weathered metal box.
 Inside is a bronze medallion bearing a red star and the word CURIOSITY.
 There is also a small piece of parchment containing another riddle.
-{ s_curiosity:
-    Franklin smiles. Asking questions and looking beyond the obvious have led them to their first discovery.
-- else:
-    Franklin turns the medallion over in his paws. They found it by luck, not by looking. Next time, he decides, he will ask one more question before he gives up.
-}
+Franklin smiles. Asking questions and looking beyond the obvious have led them to their first discovery.
 -> award ->
 Their adventure has only just begun.
 + [Read the parchment] -> ch2_intro
@@ -577,25 +605,17 @@ The four friends make their way to the fishing pond. Frogs are singing all along
 Franklin immediately begins looking beneath rocks near their favorite fishing spot. "Where would someone hide a treasure around here?" Ellie wonders.
 After several unsuccessful attempts, Franklin begins to grow impatient. "There are hundreds of rocks around this pond. We could be here all day!"
 - (opts)
-+ [Flip more rocks. Faster!]
++ {flips < 2} [Flip more rocks. Faster!]
     ~ flips += 1
-    { flips:
-    - 1: Franklin flips rocks with both front paws. Under one is a snail. Under the next is a smaller snail. A frog hops out of his way and gives him a look.
-    - 2: Franklin races along the shore, flipping, splashing and muttering. Mud flies. "Remember what the riddle says," Ellie reminds him. "Do not hurry, do not race."
-    - else: -> soaked
+    { flips == 1:
+        Franklin flips rocks with both front paws. Under one is a snail. Under the next is a smaller snail. A frog hops out of his way and gives him a look.
+        -> opts
     }
-    -> opts
+    -> whoa("The riddle says: do not hurry, do not race. Flipping rocks faster will only cover Franklin in mud. What would a patient Ranger do?") -> opts
 + [Stop. Sit still and look carefully around the whole pond.]
-    ~ s_patience = 1
     "Remember what the riddle says," says Ellie. "Do not hurry, do not race."
     Franklin takes a slow breath. Instead of continuing to search randomly, the friends stop and carefully examine their surroundings.
     -> look
-
-= soaked
-Franklin lunges for one more rock, slips on the mud, and lands in the pond with a tremendous splash.
-He climbs out dripping, with a lily pad on his head. Every frog on the shore has stopped singing to stare.
-"Sit," says Ellie kindly. "Drip. And let's all just look for a minute."
-+ [Sit, drip and look] -> look
 
 = look
 Across the pond, they notice an outcropping of limestone near the grassy shoreline.
@@ -608,13 +628,8 @@ They make their way around the pond to investigate.
 # IMAGE: images/pond.jpg
 Carefully moving the stones, they discover a small hollow concealed beneath them. Inside rests another weathered metal box.
 Franklin opens it to reveal the Medallion of PATIENCE.
-{ s_patience:
-    "I guess rushing around wasn't helping us much," Franklin admits.
-    "Sometimes slowing down helps us get where we're going a little faster," Ellie replies.
-- else:
-    "I guess rushing around wasn't helping us much," Franklin admits, wringing out his tail.
-    "Sometimes slowing down helps us get where we're going a little faster," Ellie replies. "And drier."
-}
+"I guess rushing around wasn't helping us much," Franklin admits.
+"Sometimes slowing down helps us get where we're going a little faster," Ellie replies.
 -> award ->
 Etched into the lid of the box is another riddle.
 + [Read the lid of the box] -> ch3_intro
@@ -633,16 +648,13 @@ Franklin brushes the dirt from the lid of the box. The letters are small and dee
 === ch3 ===
 # CLEAR
 # IMAGE: images/map.jpg
-{ turned_back:
-    The friends stand at the foot of Cross Mountain for the second time. The trail has not grown any shorter.
-- else:
-    "It's a difficult hike," Bandit warns. "The trail is steep, but once you reach the top, you can see for miles."
-    "A Ranger is always ready for a good hike," Franklin declares. "Let's go!"
-}
+"It's a difficult hike," Bandit warns. "The trail is steep, but once you reach the top, you can see for miles."
+"A Ranger is always ready for a good hike," Franklin declares. "Let's go!"
 The friends gather their supplies and begin their climb. At first, Franklin leads the way enthusiastically. Before long, however, the steep trail begins to take its toll.
+- (trail)
 + [Stop to catch their breath and drink some water] -> rest
 + [No time to rest. Race for the top!] -> race
-+ [This is too hard. Turn back.] -> quit
+* [This is too hard. Turn back.] -> whoa("The climb has only just begun. Being tired is not a reason to quit. It is a reason to rest. What would help the friends keep going?") -> trail
 
 = race
 Franklin charges up the trail. For about a minute he is very fast. Then his legs turn to noodles and he has to lie down in the middle of the path.
@@ -656,15 +668,9 @@ They stop several times to catch their breath and drink some water.
 "Are we almost there?" Simon asks.
 "Not quite," Bandit replies from overhead.
 Franklin looks up the trail. There is still a considerable distance to climb. His paws ache, and the top seems no closer than before.
+- (higher)
 + [Encourage one another and go on, one section of the trail at a time] -> summit
-+ [Give up. It is only a medallion.] -> quit
-
-= quit
-~ turned_back = 1
-~ wrong_trips += 1
-The friends turn around and walk back down the mountain. It is much quicker going down. Somehow that does not make anybody feel better.
-"The wall has stood up there for a hundred years," says Ellie. "It will still be there when we are ready."
-+ [Back to the map] -> map
+* [Give up. It is only a medallion.] -> whoa("They have come too far to turn around now. Perseverance means going on even when you are tired and discouraged. How can the friends help each other reach the top?") -> higher
 
 = summit
 # CLEAR
@@ -672,9 +678,6 @@ The friends turn around and walk back down the mountain. It is much quicker goin
 Rather than giving up, the friends encourage one another and continue, taking one section of the trail at a time.
 Finally, they reach the summit.
 The view is spectacular. Below them stretches the beautiful Texas Hill Country and the familiar landscape of Los Gatitos Ranch.
-{ not turned_back:
-    ~ s_perseverance = 1
-}
 + [Rest, then look for the old stone wall] -> wall
 
 = wall
@@ -694,11 +697,7 @@ After resting, Franklin discovers the old stone wall. A large, flat stone rests 
 
 = got
 Franklin looks back toward the trail they have just climbed.
-{ s_perseverance:
-    The journey has been difficult, but reaching the summit makes every step worthwhile. He realizes that perseverance does not mean never becoming tired or discouraged. It means continuing toward your goal despite the difficulties you encounter.
-- else:
-    They made it, on the second try. Franklin thinks about the time they turned around. Perseverance does not mean never becoming tired or discouraged. It means continuing toward your goal despite the difficulties you encounter.
-}
+The journey has been difficult, but reaching the summit makes every step worthwhile. He realizes that perseverance does not mean never becoming tired or discouraged. It means continuing toward your goal despite the difficulties you encounter.
 -> award ->
 Inside the box is another riddle.
 + [Read the riddle] -> ch4_intro
@@ -722,7 +721,6 @@ The friends follow the creek through a secluded part of the ranch until they rea
 From inside come strange sounds resembling whispers and moans. Simon takes a step backward. "Did you hear that?"
 - (opts)
 + [Stand still and listen carefully. What is really making that sound?]
-    ~ s_courage = 1
     Franklin's heart is thumping, but he stays where he is and listens.
     "Rangers must learn to recognize the difference between imagined fears and actual dangers," he says. "We shouldn't let our fears stop us from doing something worthwhile."
     -> wind
@@ -730,14 +728,7 @@ From inside come strange sounds resembling whispers and moans. Simon takes a ste
     Franklin dashes into the dark without his lantern and runs nose-first into a wall of cold limestone.
     Ellie pulls him back out by the tail. "Being brave is not the same as being careless," she says. "You didn't even look where you were going."
     -> opts
-+ [Run!]
-    -> ran
-
-= ran
-Four friends run back down the creek as fast as their legs and wings will carry them. They do not stop until the cave is out of sight.
-When everyone can breathe again, Ellie holds up a paw. A breeze is blowing. Far behind them, the cave moans. The breeze stops, and so does the moaning.
-"We ran away from the wind," says Franklin slowly.
-+ [Walk back to the cave] -> wind
+* [Run!] -> whoa("Hold on. Franklin does not even know what he would be running from. A Ranger finds out whether a danger is real before he bolts. What should he do first?") -> opts
 
 = wind
 Franklin listens carefully at the entrance.
@@ -753,11 +744,7 @@ The lantern casts strange shadows across the limestone walls. As Franklin moves,
 The friends remain together as they explore the shallow cave. Near the back, Franklin notices a small hollow in the limestone. Inside rests another metal box.
 They open it to discover the Medallion of COURAGE.
 "I was still a little scared," Simon admits.
-{ s_courage:
-    "So was I," Franklin replies. "Being courageous doesn't mean you're never afraid. It means making the right decision even when you are afraid."
-- else:
-    "So was I," Franklin replies. "And I ran before I even knew what I was running from. Being courageous doesn't mean you're never afraid. It means making the right decision even when you are afraid."
-}
+"So was I," Franklin replies. "Being courageous doesn't mean you're never afraid. It means making the right decision even when you are afraid."
 -> award ->
 Also inside the box is another parchment scroll.
 + [Unroll the scroll] -> ch5_intro
@@ -793,16 +780,12 @@ After making sure it is safe to enter, the friends step through the door. Things
 = mirror
 The mirror is cloudy with dust. Franklin wipes it with his paw and pauses to look at his reflection.
 What does Franklin see?
+- (see)
 + [A young kitten who still has much to learn]
-    ~ s_honesty = 1
     The mirror doesn't show him as the famous Texas Ranger he dreams of becoming. It simply shows Franklin, a young kitten who still has much to learn.
     Franklin looks for a long moment. Then he straightens his hat. That is a fine place to start from.
     -> behind
-+ [The bravest, cleverest Texas Ranger in the whole Hill Country]
-    Franklin puffs out his chest. "There he is. Captain Franklin, the greatest Ranger who ever lived."
-    "Your hat is on backward," says Ellie, "and there is a cobweb on your ear."
-    Franklin looks again. The mirror shows a small, dusty kitten with a cobweb on his ear. It has shown that the whole time.
-    -> behind
+* [The bravest, cleverest Texas Ranger in the whole Hill Country] -> whoa("A mirror cannot lie, and a Ranger should not lie to himself. Look again, Franklin. Your hat is on backward and there is a cobweb on your ear. What does the mirror really show?") -> see
 
 = behind
 + [Lift the mirror away from the wall] -> got
@@ -813,11 +796,7 @@ What does Franklin see?
 Carefully lifting the mirror away from the wall, they discover a small hollow containing another metal box.
 Inside is the Medallion of HONESTY.
 Franklin looks at his reflection once more.
-{ s_honesty:
-    He realizes that honesty means more than telling the truth to others. It also means being truthful with yourself, recognizing your mistakes and accepting who you really are.
-- else:
-    It is easy to tell the truth to others, he thinks, and harder to tell it to yourself. Honesty also means being truthful with yourself, recognizing your mistakes and accepting who you really are.
-}
+He realizes that honesty means more than telling the truth to others. It also means being truthful with yourself, recognizing your mistakes and accepting who you really are.
 -> award ->
 Beneath the medallion is another riddle.
 + [Read the riddle] -> ch6_intro
@@ -840,24 +819,13 @@ Bandit flies overhead while Franklin and his friends follow the winding trail. F
 As they approach the bridge, Franklin hears a faint cry coming from the creek bank.
 Among the exposed roots of an old willow tree is a young rabbit. The rabbit has injured his leg and cannot climb back up the embankment.
 Franklin looks toward the bridge. He is certain the next medallion is hidden somewhere beneath its wooden boards. "We're almost there!" Bandit calls from above.
+- (cry)
 + [Go to the rabbit. The medallion can wait.] -> first
-+ [Get the medallion first. It will only take a minute.] -> late
+* [Get the medallion first. It will only take a minute.] -> whoa("Somebody small is hurt and frightened right now. The riddle said it plainly: should someone need a helping hand, your search must wait. What comes first?") -> cry
 
 = first
-~ s_compassion = 1
 Franklin looks back at the frightened rabbit.
 "The medallion has been waiting for more than a hundred years," Franklin tells Bandit. "I think it can wait a little longer."
--> help
-
-= late
-"We'll be right back!" Franklin calls down to the rabbit, and hurries on to the bridge.
-It takes a good deal longer than a minute. The friends search board after board, and all the while the small voice by the creek grows quieter.
-Under one of the timbers, Franklin finds a red star and a loose board, and behind the board a weathered metal box. He does not open it. He finds that he does not much want to.
-+ [Run back to the rabbit] -> late_back
-
-= late_back
-The rabbit has tried to climb the bank alone and has slid farther down. He is shivering, and he will not look at them.
-"I'm sorry," says Franklin. "We should have come to you first."
 -> help
 
 = help
@@ -876,9 +844,7 @@ The rabbit has tried to climb the bank alone and has slid farther down. He is sh
 # IMAGE: images/rabbit.jpg
 When Erin arrives, she carefully rescues the rabbit and prepares to take him back to the ranch house to care for his injured leg.
 Before leaving, Erin smiles at Franklin. "Sometimes the most important thing we discover on an adventure isn't what we were looking for."
-{ late: Franklin looks at the unopened box in his paws and does not smile back. }
-+ {not late} [Return to the bridge] -> search
-+ {late} [Open the box] -> got
++ [Return to the bridge] -> search
 
 = search
 With the rabbit safely in Erin's care, the friends return to the bridge.
@@ -892,11 +858,7 @@ Just beneath it is a loose wooden board. Behind the board, resting inside a smal
 Inside is a beautiful bronze medallion bearing a red star surrounded by two helping hands. Across the top is a single word: COMPASSION.
 Franklin turns the medallion over and reads the inscription.
 "The greatest treasure is not what we find for ourselves, but what we give of ourselves to others." # CLASS: letter
-{ s_compassion:
-    Franklin smiles as he realizes that he discovered the meaning of the sixth medallion before he even found the box.
-- else:
-    Franklin reads it twice. The riddle told him plainly that his search must wait, and he had not listened. He will next time.
-}
+Franklin smiles as he realizes that he discovered the meaning of the sixth medallion before he even found the box.
 -> award ->
 Also inside is another parchment scroll.
 + [Unroll the scroll] -> ch7_intro
@@ -930,22 +892,17 @@ The elderly man clears his throat, quite gently. Franklin stops with one paw in 
 = notice
 As they walk through the cemetery, Ellie notices that several small American flags have fallen over. Simon discovers that leaves and fallen branches have covered some of the older headstones.
 Near the entrance, Franklin can see an old stone monument that might be worth a closer look.
+- (care)
 + [Put the treasure hunt on hold and tidy the cemetery] -> tidy
-+ [Find the medallion first. The leaves are not going anywhere.] -> hunt
+* [Find the medallion first. The leaves are not going anywhere.] -> whoa("Look around, partner. Flags have fallen and leaves cover the names of people who built this ranch. Respect is something you show by what you do. What needs doing here?") -> care
 
 = tidy
 # CLEAR
 # IMAGE: images/cemetery.jpg
-~ s_respect = 1
 Without being asked, Franklin and his friends put their treasure hunt on hold.
 They straighten the flags, gather the fallen branches and carefully clear away the leaves without disturbing the graves.
 The elderly man smiles as he watches them work. "Respect isn't just something you talk about," he tells them. "It's something you demonstrate through your actions."
 + [Now look for the stone that bears no name] -> stones
-
-= hunt
-The friends hurry from stone to stone, reading only far enough to see whether each one has a name.
-Behind them, the elderly man bends down slowly and begins to straighten the fallen flags by himself. It takes him a long time to get back up.
--> stones
 
 = stones
 Which stone does the riddle mean?
@@ -971,14 +928,8 @@ Inside is the seventh medallion. Its bronze surface bears a red star surrounded 
 = got
 # CLEAR
 # IMAGE: images/cemetery.jpg
-{ s_respect:
-    Franklin looks around the cemetery. Although he never met the people buried there, their lives helped shape the world he enjoys today.
-    He also realizes that respect is something that should be shown to the living as well as to those who came before them.
-- else:
-    Franklin looks around the cemetery, and sees the elderly man still working alone among the fallen flags.
-    The medallion suddenly feels heavy. Without a word, the four friends put it away and go to help. They straighten the flags, gather the branches and clear the leaves, and they do not stop until it is done.
-    "Respect isn't just something you talk about," the elderly man tells them. "It's something you demonstrate through your actions."
-}
+Franklin looks around the cemetery. Although he never met the people buried there, their lives helped shape the world he enjoys today.
+He also realizes that respect is something that should be shown to the living as well as to those who came before them.
 Before leaving, Franklin removes his hat and quietly thanks those who helped make Los Gatitos Ranch what it is today.
 -> award ->
 As they reach the cemetery gate, Ellie speaks up. "What does the next riddle say?"
@@ -1003,11 +954,11 @@ Earlier that morning, Franklin promised Erin that he would check the water troug
 As they approach, Simon notices several cattle gathered around a water trough. "Why aren't they drinking?"
 Franklin walks over to investigate. The trough is nearly empty, and the cattle are becoming restless. Off in the distance stands the old windmill. They are so close to finding the eighth medallion.
 "We could find the medallion first and come back afterward," suggests Bandit.
+- (promise)
 + ["I promised Erin. These cattle are depending on me."] -> duty
-+ ["Good idea. Medallion first, trough afterward."] -> later
+* ["Good idea. Medallion first, trough afterward."] -> whoa("Franklin made a promise this morning, and these cattle are thirsty now. A Guardian does not measure duty by convenience. What did he promise Erin?") -> promise
 
 = duty
-~ s_responsibility = 1
 Franklin thinks for a moment. "I promised Erin that I would check the water troughs. These cattle are depending on me. Finding the medallion will have to wait."
 He discovers that a fallen branch has damaged the pipe supplying water to the trough.
 -> pipe
@@ -1031,21 +982,6 @@ Soon, fresh water begins flowing into the trough. The thirsty cattle gather arou
 "Thank you for taking care of your responsibilities," Erin tells Franklin. "The animals on this ranch depend on us to do the things we promise to do."
 + [Continue to the old windmill] -> mill
 
-= later
-The friends hurry on to the windmill. Its rusty blades creak overhead as they search the tower's foundation.
-Simon finds a small red star carved into one of the limestone blocks. Behind a stone panel is another weathered metal box. Franklin tucks it under his arm, very pleased.
-Then a long, unhappy bellow rolls across the pasture.
-+ [Run back to the trough] -> later_back
-
-= later_back
-# CLEAR
-# IMAGE: images/map.jpg
-The trough is bone dry. The cattle have pushed against the fence, and one thirsty calf has squeezed under the wire and wandered off.
-Erin is already there. She has found the broken pipe herself, and she has had to round up the calf alone.
-"I checked because I hadn't heard from you," she says. She is not angry. That is somehow worse. "The animals on this ranch depend on us to do the things we promise to do."
-Franklin and his friends clear the fallen branches and help her finish the repairs. Soon, fresh water begins flowing into the trough.
-+ [Open the box] -> got
-
 = mill
 With their work completed, the four friends continue toward the old windmill.
 Its rusty blades creak as they slowly turn in the afternoon breeze. Tall grass surrounds the tower, and the remains of an old wooden water trough lie nearby.
@@ -1063,13 +999,8 @@ Franklin brushes away the dirt and discovers a removable stone panel. Behind it,
 The friends gather around as Franklin opens the box.
 Inside is the eighth medallion. Its bronze surface bears a red star surrounded by the image of an old windmill. Across the top is a single word: RESPONSIBILITY.
 "A Guardian does not measure duty by convenience, but by the needs of those who depend upon him." # CLASS: letter
-{ s_responsibility:
-    Ellie smiles. "Franklin, you earned that medallion before we even got here."
-    Franklin looks back toward the cattle drinking from the freshly filled water trough. He realizes that being a Guardian of Los Gatitos isn't simply about collecting ten medallions. It's about becoming the kind of Ranger who deserves to carry them.
-- else:
-    Franklin reads the inscription and his whiskers droop. He measured his duty by convenience, exactly as the medallion says a Guardian does not.
-    He realizes that being a Guardian of Los Gatitos isn't simply about collecting ten medallions. It's about becoming the kind of Ranger who deserves to carry them.
-}
+Ellie smiles. "Franklin, you earned that medallion before we even got here."
+Franklin looks back toward the cattle drinking from the freshly filled water trough. He realizes that being a Guardian of Los Gatitos isn't simply about collecting ten medallions. It's about becoming the kind of Ranger who deserves to carry them.
 -> award ->
 In the box is one more riddle.
 + [Read the riddle] -> ch9_intro
@@ -1098,20 +1029,13 @@ Unfortunately, a large wooden timber blocks access to the stone.
         Franklin tries to move it, but it is much too heavy. It does not so much as wobble.
         -> opts
     - else:
-        -> stubborn
+        -> whoa("One kitten cannot move that timber, however hard he pushes. There are four friends standing here, and each one is good at something different. Who could Franklin ask?") -> opts
     }
 * [Franklin and Ellie push it together]
     Ellie joins him, but even together they can barely move it. The timber shifts the width of a whisker and settles back.
     -> opts
 + [Ask all the friends what they think]
-    ~ s_teamwork = 1
     -> plan
-
-= stubborn
-"A Ranger ought to be strong enough," Franklin mutters, and throws his whole weight against the timber again.
-It rocks, slips, and thumps down a hair from his tail. Everyone jumps.
-"Franklin," says Ellie, "there are four of us standing here."
-+ [Ask all the friends what they think] -> plan
 
 = plan
 Simon studies the timber and the surrounding rocks. "What if we use a lever?" he suggests.
@@ -1152,11 +1076,7 @@ Franklin brushes away the dirt surrounding the stone. Behind a small removable p
 The four friends gather around as Franklin opens it. Inside is the ninth medallion: TEAMWORK.
 "The strength of a Guardian is not measured by what he can accomplish alone, but by what he can accomplish with others." # CLASS: letter
 Franklin looks at his friends. "Bandit found the branch, Ellie found the rock, Simon figured out how to move the timber, and we all worked together."
-{ s_teamwork:
-    Franklin realizes that a good Ranger doesn't need to have all the answers. Sometimes the most important thing a leader can do is recognize the abilities of others and bring them together.
-- else:
-    "And I nearly lost my tail trying to do it alone," he adds. A good Ranger doesn't need to have all the answers. Sometimes the most important thing a leader can do is recognize the abilities of others and bring them together.
-}
+Franklin realizes that a good Ranger doesn't need to have all the answers. Sometimes the most important thing a leader can do is recognize the abilities of others and bring them together.
 -> award ->
 Inside the box is one final parchment scroll. Only one medallion remains.
 + [Unroll the final scroll] -> ch10_intro
@@ -1187,18 +1107,17 @@ As they make their way up the hillside, Simon slips on some loose rocks and inju
 Franklin looks toward the top of the hill. The sun is beginning to set, and he knows they are running out of daylight.
 For a moment, he thinks about how exciting it will be to finally hold all ten medallions.
 Then he looks at Simon.
+- (friend)
 + ["We started this adventure together, and we're going to finish it together."] -> together
 + ["Let's get you home, Simon. The medallion can wait for another day."] -> home
-+ ["I'll be quick. Wait here, and I'll come straight back."] -> alone
+* ["I'll be quick. Wait here, and I'll come straight back."] -> whoa("Simon is hurt, and the sun is going down. The riddle warned that neither gold nor fortune should make you leave a friend to fall. What matters more than the last medallion?") -> friend
 
 = together
-~ s_loyalty = 1
 Ellie removes the first-aid kit from her backpack and checks Simon's ankle. Franklin contacts Erin on his walkie-talkie to let her know what has happened.
 After resting and making sure Simon can comfortably continue, the friends slowly resume their journey, with Franklin and Ellie helping Simon along the trail. Bandit flies ahead to make sure the remaining path is clear.
 + [Climb on, slowly, together] -> top
 
 = home
-~ s_loyalty = 1
 Ellie wraps Simon's ankle with a bandage from her first-aid kit, and Franklin calls Erin on his walkie-talkie. Together they help Simon down the hill, one careful step at a time. The sun sets behind them, and nobody looks back at it.
 The next evening Simon's ankle is rested and wrapped, and the four friends set out again. This time they go slowly, with Franklin and Ellie helping Simon along the trail and Bandit flying ahead.
 + [Climb on, slowly, together] -> top
@@ -1217,30 +1136,6 @@ Simon notices something carved into the stone. It is a small red star. More than
 Beneath the bench, Franklin discovers a loose, flat stone. He carefully moves it aside, revealing a small hollow containing the final weathered metal box.
 Franklin places the box on the bench and invites Simon, Ellie and Bandit to gather around. "This one belongs to all of us," he says.
 + [Open the box together] -> got
-
-= alone
-"I'm staying with Simon," says Ellie, and sits down beside him. Bandit looks from Franklin to Simon and back, and settles on a branch above the mouse.
-Franklin climbs the rest of the way by himself. At the top is a weathered limestone bench beneath an old live oak, and a view of the whole ranch in the last gold light. Nobody is there to say "Look!"
-Under the bench he finds a faded red star, a loose flat stone, and the final weathered metal box.
-+ [Open the box] -> alone_box
-
-= alone_box
-# CLEAR
-# IMAGE: images/bench.jpg
-Inside the box rests a bronze medallion bearing two clasped hands beneath a single red star. Across the top is the word LOYALTY.
-Beneath it is a parchment scroll. Franklin reads the first lines by the light of the setting sun.
-If you have found these ten medallions but have lost your friends along the way, you have missed the greatest treasure of all. # CLASS: letter
-Franklin looks at the empty bench beside him. Then he closes the box and runs back down the hill as fast as he can go.
-+ [Go back to Simon] -> alone_return
-
-= alone_return
-# CLEAR
-# IMAGE: images/bench.jpg
-Simon, Ellie and Bandit are waiting where he left them, in the dusk.
-"I found it," says Franklin, out of breath. "And it isn't mine. It was never meant for one alone. I'm sorry I left you."
-Simon pats his paw. Ellie lights the lantern, and Franklin holds the scroll where all four of them can see it.
--> award ->
-+ [Read the letter together] -> epilogue
 
 = got
 # CLEAR
@@ -1269,43 +1164,33 @@ Captain William Forest Brocket # CLASS: letter signed
 === lessons ===
 # CLEAR
 # IMAGE: images/bench.jpg
-{ s_loyalty:
-    Franklin carefully folds the letter and places it back inside the box. He sits on the old stone bench with Ellie and Simon while Bandit perches beside them. Together, they watch the sun slowly disappear beyond the Texas Hill Country.
-- else:
-    Franklin carefully folds the letter and places it back inside the box. The four friends sit close together on the hillside while the first stars come out over the Texas Hill Country.
-}
+Franklin carefully folds the letter and places it back inside the box. He sits on the old stone bench with Ellie and Simon while Bandit perches beside them. Together, they watch the sun slowly disappear beyond the Texas Hill Country.
 Franklin thinks about everything they have learned.
-{s_curiosity:Curiosity taught them to ask questions.|Curiosity: a star still to earn.} # CLASS: lesson
-{s_patience:Patience taught them to slow down.|Patience: a star still to earn.} # CLASS: lesson
-{s_perseverance:Perseverance taught them not to give up.|Perseverance: a star still to earn.} # CLASS: lesson
-{s_courage:Courage taught them to face their fears.|Courage: a star still to earn.} # CLASS: lesson
-{s_honesty:Honesty taught them to recognize the truth.|Honesty: a star still to earn.} # CLASS: lesson
-{s_compassion:Compassion taught them to care for others.|Compassion: a star still to earn.} # CLASS: lesson
-{s_respect:Respect taught them to recognize the worth of every individual.|Respect: a star still to earn.} # CLASS: lesson
-{s_responsibility:Responsibility taught them to keep their promises.|Responsibility: a star still to earn.} # CLASS: lesson
-{s_teamwork:Teamwork taught them to recognize the strengths of others.|Teamwork: a star still to earn.} # CLASS: lesson
-{s_loyalty:And loyalty taught them never to leave a friend behind.|Loyalty: a star still to earn.} # CLASS: lesson
+Curiosity taught them to ask questions. # CLASS: lesson
+Patience taught them to slow down. # CLASS: lesson
+Perseverance taught them not to give up. # CLASS: lesson
+Courage taught them to face their fears. # CLASS: lesson
+Honesty taught them to recognize the truth. # CLASS: lesson
+Compassion taught them to care for others. # CLASS: lesson
+Respect taught them to recognize the worth of every individual. # CLASS: lesson
+Responsibility taught them to keep their promises. # CLASS: lesson
+Teamwork taught them to recognize the strengths of others. # CLASS: lesson
+And loyalty taught them never to leave a friend behind. # CLASS: lesson
 + [Watch the last of the light] -> the_end
 
 === the_end ===
 # CLEAR
 # IMAGE: images/bench.jpg
 # ENDING: good
-{ stars() == 10:
-    They have found ten medallions, but they have discovered something far more valuable.
-    Franklin looks at his friends and smiles. The real treasure of the Guardians of Los Gatitos was never gold or silver. It was the friendships they shared, the values they lived by and the promises they kept to one another.
-    More than a hundred years have passed since Captain Brocket hid the medallions, but the values of the Guardians have not been forgotten. Their legacy lives on through a new generation.
-    What was good enough for the Guardians of Los Gatitos would be good enough for the Red Dot Rangers. # CLASS: end
-    All ten stars earned. Franklin is a true Guardian of Los Gatitos! # CLASS: badge
+They have found ten medallions, but they have discovered something far more valuable.
+Franklin looks at his friends and smiles. The real treasure of the Guardians of Los Gatitos was never gold or silver. It was the friendships they shared, the values they lived by and the promises they kept to one another.
+More than a hundred years have passed since Captain Brocket hid the medallions, but the values of the Guardians have not been forgotten. Their legacy lives on through a new generation.
+What was good enough for the Guardians of Los Gatitos would be good enough for the Red Dot Rangers. # CLASS: end
+Franklin has earned all ten medallions. He is a Guardian of Los Gatitos! # CLASS: badge
+{ whoas == 0 and hints == 0:
+    Along the trail: no wrong turns and no hints. A perfect trail! # CLASS: tally
 - else:
-    They have found all ten medallions. {stars() == 0:None of their stars is shining yet|{stars() == 1:One of their stars is shining|{stars()} of their stars are shining}}, and Franklin knows exactly which ones are still dull.
-    He looks at his friends and smiles. The real treasure of the Guardians of Los Gatitos was never gold or silver. It was the friendships they shared, the values they lived by and the promises they kept to one another.
-    A Guardian is not somebody who never makes a mistake. A Guardian is somebody who keeps learning. # CLASS: end
-    Rank: {rank()}. Stars earned: {stars()} of 10. Play again to earn them all and become a true Guardian of Los Gatitos. # CLASS: badge
+    Along the trail: {whoas} wrong {whoas == 1:turn|turns} and {hints} {hints == 1:hint|hints}. # CLASS: tally
 }
-{ s_loyalty:
-    As the last rays of sunlight disappear over the western hills, Franklin looks toward the ranch below. He wonders what their next adventure might be.
-- else:
-    Far below, the lights of the ranch house come on one by one. Franklin wonders what their next adventure might be.
-}
+As the last rays of sunlight disappear over the western hills, Franklin looks toward the ranch below. He wonders what their next adventure might be.
 -> END

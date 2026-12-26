@@ -3,6 +3,8 @@
   "configurations": [
     { "name": "web", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8080", "--directory", "web"], "port": 8080 },
     { "name": "guardians", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8082", "--directory", "games/guardians/web"], "port": 8082 },
+    { "name": "guardians-b", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8083", "--directory", "games/guardians-b/web"], "port": 8083 },
+    { "name": "guardians-c", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8084", "--directory", "games/guardians-c/web"], "port": 8084 },
     { "name": "site", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8081", "--directory", "_site"], "port": 8081 }
   ]
 }

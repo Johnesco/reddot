@@ -82,13 +82,13 @@ body {
   font-size: clamp(.7rem, 1.3vw, 1rem);
   line-height: 1;
 }
-/* Found, but its star is still dull */
+/* Found (not used now: a found medallion is always earned) */
 .medal.found {
   border: 2px solid #e4bf7a;
   background: radial-gradient(circle at 35% 30%, #d9a45a, var(--bronze) 70%);
   color: #6f4a1c;
 }
-/* Found, and its star is earned */
+/* Found and earned */
 .medal.found.earned {
   color: #d11f14;
   text-shadow: 0 0 1px #fff3, 0 1px 0 #5a0d08;
@@ -141,6 +141,23 @@ body {
 #pin-text p { margin: 0; font-style: italic; line-height: 1.45; }
 #pin-text p.gap { padding-top: .7em; }
 
+/* Everything on the page sits on a "leaf" that turns when a new page starts */
+.page { overflow-x: hidden; }
+.leaf {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  transform-origin: left center;
+}
+.leaf.turn-out { animation: turnOut .26s ease-in both; }
+.leaf.turn-in { animation: turnIn .5s ease-out both; }
+@keyframes turnOut {
+  to { transform: perspective(1400px) rotateY(-80deg); opacity: 0; filter: brightness(.8); }
+}
+@keyframes turnIn {
+  from { transform: perspective(1400px) rotateY(35deg); opacity: 0; filter: brightness(1.08); }
+}
+
 /* Centre short pages without cutting off the top of long ones */
 #story { margin-top: auto; }
 #choices { margin-bottom: auto; }
@@ -153,6 +170,24 @@ body {
 }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* Text added to the page already showing: typed out in black with a soft red
+   glow, like the red dot of a laser. When the "fresh" class is taken away the
+   black returns to the normal ink quickly, under the glow, and the glow then
+   fades out. The glow going is the last thing that changes. */
+#story p { transition: color 1s linear, text-shadow 2.5s linear; }
+/* Typed text never slides or fades in: it sits where it was typed. Without
+   this, losing the glow would restart the page's fade-in and nudge the text. */
+#story p.typed { animation: none; }
+/* Letters are spaced one by one, so a word looks the same half typed as whole */
+#story p { font-kerning: none; font-variant-ligatures: none; }
+#story p.fresh {
+  transition: none;
+  color: #000;
+  text-shadow: 0 0 2px rgba(255, 40, 40, .5), 0 0 8px rgba(255, 0, 0, .35);
+}
+#story p.pending { visibility: hidden; }          /* waiting its turn to be typed */
+#story p .untyped { color: transparent; text-shadow: none; }
 
 /* Title page and chapter headings */
 #story p.title {
@@ -189,6 +224,25 @@ body {
 #story p.riddle + p:not(.riddle) { margin-top: .9em; }
 #story p:not(.riddle) + p.riddle { padding-top: .5em; border-top-right-radius: 8px; }
 #story p.riddle:has(+ p:not(.riddle)), #story p.riddle:last-child { padding-bottom: .5em; border-bottom-right-radius: 8px; }
+
+/* "Whoa there, partner": a wrong turn. The reader then chooses again. */
+#story p.whoa-title {
+  margin: .4em 0 0;
+  padding: .6em 1em .2em;
+  font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+  font-weight: bold;
+  color: var(--red);
+  background: #fbe9e3;
+  border-left: 5px solid var(--red);
+  border-radius: 0 8px 0 0;
+}
+#story p.whoa {
+  padding: .2em 1em .7em;
+  background: #fbe9e3;
+  border-left: 5px solid var(--red);
+  border-radius: 0 0 8px 0;
+}
+#story p.promo { font-weight: bold; color: var(--red); text-align: center; }
 
 /* Inscriptions and Captain Brocket's letter */
 #story p.letter {
@@ -239,6 +293,9 @@ body {
   transition: background .15s, transform .15s;
   animation: fadeIn .5s .2s ease both;
 }
+/* Choices wait while added text is being typed */
+#choices { transition: opacity .4s ease; }
+#choices.waiting { opacity: 0; pointer-events: none; }
 #choices button:hover, #choices button:focus-visible {
   background: var(--brass);
   color: #2a1a0b;
@@ -266,5 +323,18 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   #story p, #choices button { animation: none; }
+  .leaf.turn-out, .leaf.turn-in { animation: none; }
   .art img, #choices button { transition: none; }
 }
+
+/* Title page: links to the three versions of the game */
+#levels { margin-top: 1.6em; padding-top: 1em; border-top: 2px solid var(--brass); }
+#levels[hidden] { display: none; }
+#levels .levels-head { margin: 0 0 .5em; font-weight: bold; color: var(--leather); }
+#levels ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5em; }
+#levels li, #levels a { display: block; }
+#levels li.current, #levels a { padding: .55em .9em; border: 2px solid #b9a88c; border-radius: 8px; color: var(--ink); text-decoration: none; }
+#levels li.current { border-color: var(--red); background: #fffaf0; }
+#levels a:hover, #levels a:focus-visible { background: #fff3d6; border-color: var(--leather); outline: none; }
+#levels b { display: block; color: var(--leather); }
+#levels span { font-size: .9em; }

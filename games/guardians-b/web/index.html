@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Solve ten riddles, find ten hidden medallions and help Franklin become a Guardian of Los Gatitos.">
+  <title>The Legacy of the Guardians of Los Gatitos (Option B)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="book">
+    <figure class="art">
+      <img id="art" alt="">
+      <div id="trail" hidden>
+        <svg viewBox="0 0 520 285" role="img" aria-labelledby="trail-title">
+          <title id="trail-title">Trail map of Los Gatitos Ranch</title>
+          <line x1="380" y1="180" x2="380" y2="110"/>
+          <line x1="380" y1="180" x2="480" y2="180"/>
+          <line x1="380" y1="180" x2="380" y2="250"/>
+          <line x1="380" y1="180" x2="300" y2="180"/>
+          <line x1="300" y1="180" x2="215" y2="180"/>
+          <line x1="215" y1="180" x2="130" y2="180"/>
+          <line x1="130" y1="180" x2="130" y2="40"/>
+          <line x1="130" y1="180" x2="380" y2="250"/>
+          <line x1="380" y1="110" x2="380" y2="40"/>
+          <line x1="380" y1="40" x2="480" y2="40"/>
+          <line x1="480" y1="40" x2="480" y2="180"/>
+          <line x1="130" y1="40" x2="380" y2="40"/>
+          <line class="secret" x1="130" y1="180" x2="40" y2="180"/>
+          <g id="t-cave"><circle cx="130" cy="40" r="9"/><text x="130" y="65">Cave</text></g>
+          <g id="t-cemetery"><circle cx="380" cy="40" r="9"/><text x="380" y="65">Cemetery</text></g>
+          <g id="t-mountain"><circle cx="480" cy="40" r="9"/><text x="480" y="65">Cross Mtn</text></g>
+          <g id="t-oak"><circle cx="380" cy="110" r="9"/><text x="380" y="135">Old oak</text></g>
+          <g id="t-point" class="secret"><circle cx="40" cy="180" r="9"/><text x="40" y="205">Friendship Pt</text></g>
+          <g id="t-bridge"><circle cx="130" cy="180" r="9"/><text x="130" y="205">Bridge</text></g>
+          <g id="t-bunkhouse"><circle cx="215" cy="180" r="9"/><text x="215" y="205">Bunkhouse</text></g>
+          <g id="t-bell"><circle cx="300" cy="180" r="9"/><text x="300" y="205">Bell ruins</text></g>
+          <g id="t-yard"><circle cx="380" cy="180" r="9"/><text x="380" y="205">Ranch house</text></g>
+          <g id="t-pond"><circle cx="480" cy="180" r="9"/><text x="480" y="205">Pond</text></g>
+          <g id="t-windmill"><circle cx="380" cy="250" r="9"/><text x="380" y="275">Windmill</text></g>
+          <text class="north" x="500" y="275">N ↑</text>
+        </svg>
+        <p id="trail-note"></p>
+      </div>
+      <figcaption class="hud" id="hud" hidden>
+        <ol class="medals" id="medals" aria-label="Medallions"></ol>
+        <div class="hud-row">
+          <span id="status" aria-live="polite"></span>
+          <button type="button" id="restart">Start over</button>
+        </div>
+      </figcaption>
+    </figure>
+    <section class="page">
+      <div class="leaf" id="leaf">
+        <details id="pin" hidden>
+          <summary>The riddle you are solving</summary>
+          <div id="pin-text"></div>
+        </details>
+        <div id="story" aria-live="polite"></div>
+        <div id="peek" hidden></div>
+        <div id="choices"></div>
+        <nav id="levels" hidden aria-label="Ways to play">
+          <p class="levels-head">Three ways to play</p>
+          <ul>
+            <li><a href="../guardians/"><b>Easy</b> <span>Pick each place from the map.</span></a></li>
+            <li class="current"><b>Medium</b> <span>Walk across the ranch with a compass and search each place. You are here: press Start the story.</span></li>
+            <li><a href="../guardians-c/"><b>Hard</b> <span>Type what Franklin does, like a classic text adventure.</span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+  </main>
+  <!-- ink.js: MIT License, Copyright (c) inkle Ltd. See THIRD-PARTY-NOTICES.txt -->
+  <script src="ink.js"></script>
+  <script src="story.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

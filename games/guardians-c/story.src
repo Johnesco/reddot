@@ -1,0 +1,1044 @@
+"The Legacy of the Guardians of Los Gatitos" by "Red Dot Adventures"
+
+[ OPTION C: the same game as Option B (walk the ranch, search each place),
+  written in Inform 7 as a typed-command game.
+
+  This file is story.src. It is indented with four spaces for easy editing;
+  build.py turns the indents into the tabs Inform needs and writes story.ni.
+
+  How the game works:
+  * "the stage" is the riddle being solved, 1 to 10.
+  * SEARCH in the right place starts that chapter's scene ("scene-on").
+  * A wrong turn prints "Whoa there, partner!" and is counted.
+  * A medallion found is earned in full. The count of wrong turns and hints
+    is shown once, at the end. ]
+
+The story headline is "An interactive story".
+The story description is "Solve ten riddles, find ten hidden medallions and become a Guardian of Los Gatitos."
+Use American dialect. Use serial comma.
+
+Part 1 - How the game keeps track
+
+The stage is a number that varies. The stage is 1.
+The medal count is a number that varies.
+The whoa count is a number that varies.
+The hint count is a number that varies.
+The wrong search count is a number that varies.
+The pending question is a number that varies.
+Scene-on is a truth state that varies.
+Stage-hinted is a truth state that varies.
+Leaving-whoa is a truth state that varies.
+Journal-read is a truth state that varies.
+Friends-met is a truth state that varies.
+Point-known is a truth state that varies.
+Hole-found is a truth state that varies.
+Dug is a truth state that varies.
+The flip count is a number that varies.
+Outcrop-noticed is a truth state that varies.
+Rested is a truth state that varies.
+Trail-whoa is a truth state that varies.
+Ledge-whoa is a truth state that varies.
+Lizard-seen is a truth state that varies.
+Listened is a truth state that varies.
+Charged is a truth state that varies.
+Honest is a truth state that varies.
+Rabbit-saved is a truth state that varies.
+Search-whoa is a truth state that varies.
+Tidied is a truth state that varies.
+Promise-kept is a truth state that varies.
+Pipe-fixed is a truth state that varies.
+The push count is a number that varies.
+Plan-made is a truth state that varies.
+Simon-hurt is a truth state that varies.
+
+To say value of (N - a number):
+    if N is 1, say "Curiosity";
+    if N is 2, say "Patience";
+    if N is 3, say "Perseverance";
+    if N is 4, say "Courage";
+    if N is 5, say "Honesty";
+    if N is 6, say "Compassion";
+    if N is 7, say "Respect";
+    if N is 8, say "Responsibility";
+    if N is 9, say "Teamwork";
+    if N is 10, say "Loyalty".
+
+To say rank title:
+    if the medal count is at least 10:
+        say "Guardian";
+    otherwise if the medal count is at least 7:
+        say "Ranger";
+    otherwise if the medal count is at least 4:
+        say "Scout";
+    otherwise if the medal count is at least 1:
+        say "Tenderfoot";
+    otherwise:
+        say "Seeker".
+
+To give a whoa saying (T - a text):
+    increment the whoa count;
+    say "[bold type]Whoa there, partner![roman type][line break][T][paragraph break]".
+
+To count a hint:
+    if the stage is not 10 and stage-hinted is false:
+        increment the hint count;
+        now stage-hinted is true.
+
+To award the medallion:
+    increment the medal count;
+    say "[paragraph break][bold type]You have earned the Medallion of [value of the stage]![roman type] That makes [medal count] of 10.";
+    if the medal count is 1 or the medal count is 4 or the medal count is 7 or the medal count is 10:
+        say " You are promoted to [rank title]!";
+    say "[paragraph break]";
+    increment the stage;
+    now scene-on is false;
+    now stage-hinted is false;
+    now leaving-whoa is false;
+    now search-whoa is false;
+    now the wrong search count is 0;
+    if the stage is at most 10:
+        say "[bold type]Chapter [stage]: The Medallion of [value of the stage][roman type][paragraph break][the riddle][paragraph break]";
+        if the stage is 2:
+            say "(Type RIDDLE to read the riddle again, MAP to look at the ranch, and HINT if you are stuck.)[paragraph break]";
+    otherwise:
+        play the finale.
+
+When play begins:
+    now the left hand status line is "[the player's surroundings]";
+    now the right hand status line is "Medallions: [medal count]/10".
+
+After printing the banner text:
+    say "A Franklin's Red Dot Adventures story. Option C: type what Franklin does.[line break]Type HELP for the commands.[line break]".
+
+Part 2 - The riddles
+
+To say the riddle:
+    say "[italic type]";
+    if the stage is 1:
+        say "I have no feet, yet firmly stand,[line break]My roots reach deep beneath the land.[line break]I've watched the wagons come and go,[line break]And hold a secret few may know.";
+    if the stage is 2:
+        say "Where water meets the grassy shore,[line break]And frogs sing songs forevermore,[line break]Do not hurry, do not race,[line break]For patience helps you find this place.[line break]Beneath a stone, both flat and gray,[line break]The second treasure sleeps away.";
+    if the stage is 3:
+        say "Where the trail grows steep and long,[line break]And weary legs must carry on,[line break]Where stones were laid with patient hands,[line break]An ancient wall still proudly stands.[paragraph break]Climb to where the land meets sky,[line break]And find the wall that stands nearby.[line break]Behind a stone that rests alone,[line break]The next Guardian's treasure shall be shown.";
+    if the stage is 4:
+        say "Where the creek winds through the land,[line break]And towering walls of limestone stand,[line break]Beyond the trees and shadows deep,[line break]A hidden treasure lies asleep.[paragraph break]You need not be without a fright,[line break]To choose to do the thing that's right.[line break]Within the shelter carved by time,[line break]The fourth medallion you shall find.";
+    if the stage is 5:
+        say "Where ranch hands rested long ago,[line break]And dusty windows barely glow,[line break]An empty house of weathered wood,[line break]Still stands where generations stood.[paragraph break]Within its walls upon a nail,[line break]Hangs something that tells no false tale.[line break]It speaks no words, yet cannot lie,[line break]And shows the truth to every eye.[paragraph break]It sees you as you truly are,[line break]Without a badge or Ranger star.[line break]Look behind what shows your face,[line break]To find the treasure's hiding place.";
+    if the stage is 6:
+        say "Where flowing waters pass below,[line break]And wooden boards show years of woe,[line break]Where travelers cross from side to side,[line break]The sixth of treasures waits to hide.[paragraph break]But treasures are not always gold,[line break]And kindness cannot be bought or sold.[line break]Should someone need a helping hand,[line break]Your search must wait where you now stand.[paragraph break]Beneath the path where footsteps fall,[line break]You'll find a treasure, though rather small.[line break]For those who hear another's plea,[line break]Will learn what Guardians ought to be.";
+    if the stage is 7:
+        say "Where those who came before us sleep,[line break]And ancient oaks their vigil keep,[line break]Where names are carved upon the stone,[line break]And memories live though years have flown.[paragraph break]Walk softly through this sacred ground,[line break]Let kindness guide each step and sound.[line break]Though those who rest here cannot speak,[line break]Their stories hold the truth you seek.[paragraph break]Find the stone that bears no name,[line break]But wears a star of crimson flame.[line break]Within its base, concealed from view,[line break]The seventh treasure waits for you.";
+    if the stage is 8:
+        say "Where iron arms reach toward the sky,[line break]And turn as winds go passing by,[line break]Where thirsty cattle once would meet,[line break]And water flowed beneath their feet.[paragraph break]Through summer heat and winter cold,[line break]It served the ranch in days of old.[line break]It never asked for praise or pay,[line break]But did its duty every day.[paragraph break]Where iron meets the weathered stone,[line break]A crimson star stands all alone.[line break]Beneath its mark, concealed from sight,[line break]Awaits the prize for doing right.";
+    if the stage is 9:
+        say "My voice once carried across the land,[line break]Calling together every ranch hand.[line break]Though I have neither breath nor tongue,[line break]Across the fields my song once rung.[paragraph break]From distant pastures they would come,[line break]Many working together as one.[line break]For no single hand, however strong,[line break]Could do the work of all day long.[paragraph break]Where once my voice rang loud and clear,[line break]The ninth of treasures waits quite near.[line break]Beneath my feet, a secret lies,[line break]But working together reveals the prize.";
+    if the stage is 10:
+        say "Where friends once gathered long ago,[line break]To watch the evening sunset glow,[line break]Above the fields where cattle roam,[line break]They pledged to guard their cherished home.[paragraph break]Through troubled times and skies of gray,[line break]They stood together, come what may.[line break]Though years have passed since vows were made,[line break]Their faithful promise shall not fade.[paragraph break]Where weary travelers rest awhile,[line break]And memories bring a gentle smile,[line break]Beneath a seat of weathered stone,[line break]Awaits a treasure not meant for one alone.[paragraph break]Nine treasures found, one left to claim,[line break]But riches are not the Guardian's aim.[line break]For neither gold nor fortune's call,[line break]Should make you leave a friend to fall.[paragraph break]Remain true to those who stand with you,[line break]And find the treasure of the faithful and true.";
+    say "[roman type]".
+
+Part 3 - The ranch
+
+The Barn is a room. "The big red barn smells of hay and old wood. One floorboard is pushed aside, and beneath it sits the old wooden chest you just found. Your sister Ellie is peering into it.[paragraph break]The barn door leads out to the ranch yard."
+
+The Ranch Yard is a room. The printed name is "The Ranch House". "The ranch house and the big red barn stand side by side in the middle of Los Gatitos Ranch. Erin is on the porch of the ranch house.[paragraph break]The road runs north, past the old oak. A path leads east to the fishing pond, and another goes south to the pasture. To the west, a heap of old timbers lies beside the barn."
+The Barn is inside from the Ranch Yard.
+
+Oak Road is north of the Ranch Yard. The printed name is "The Old Oak by the Road". "[if the medal count is less than 1]The old oak stands by the road, north of the ranch house. It is enormous. Erin says it is more than two hundred years old.[otherwise]The old oak stands by the road, just as it has for more than two hundred years. Simon pats the trunk on his way past, the way you might greet an old friend.[end if][paragraph break]The road goes on north across the pasture, toward a wrought-iron fence. The ranch house is back to the south."
+
+The Fishing Pond is east of the Ranch Yard. The printed name is "The Fishing Pond". "[if the medal count is less than 2]The fishing pond lies still in the sun. Frogs plop into the water as you come near, and a turtle watches from a log. Rocks are scattered all along the grassy shore.[otherwise]The frogs are singing at the fishing pond. You sit beside the water for a moment, and do not hurry.[end if][paragraph break]A trail climbs north toward Cross Mountain. The ranch house is back to the west."
+
+The Southern Pasture is south of the Ranch Yard. The printed name is "The Old Windmill". "[if the medal count is less than 8]The old windmill stands in a distant pasture on the southern end of the ranch. It hasn't been used in many years, and its rusty blades creak as they turn. Cattle are gathered around a water trough. You have the feeling there is something about this pasture you are supposed to remember.[otherwise]The old windmill creaks in the breeze. The cattle are gathered around a full water trough, and one of them gives you a slow, contented blink.[end if][paragraph break]The ranch house is back to the north. A cattle track follows the creek northwest to the old bridge."
+
+The Bell Ruins is west of the Ranch Yard. The printed name is "The Ruins beside the Barn". "[if the medal count is less than 9]Beside the barn lies a heap of fallen timbers, tangled with brush and tall grass. Half hidden among them is a heavy iron bell, resting on its side.[otherwise]The old iron bell rests among the timbers beside the barn. Ellie taps it with one claw, and it gives a small, proud ring.[end if][paragraph break]The ranch house is just to the east. Behind the barn, to the west, stands the old bunkhouse."
+
+The Old Bunkhouse is west of the Bell Ruins. The printed name is "The Old Bunkhouse". "[if the medal count is less than 5]Behind the barn stands the old bunkhouse, where the ranch hands once slept. Its wooden siding is weathered and its windows are thick with dust. Through the open door you can make out a row of old cots, a rusty stove, and things hanging on nails along the walls.[otherwise]The old bunkhouse dozes in the sun behind the barn. Through the door you can see the mirror back in its place on the wall.[end if][paragraph break]A winding trail leads west to Willow Creek. The side of the barn is back to the east."
+
+The Willow Bridge is west of the Old Bunkhouse. The printed name is "The Willow Creek Bridge". "[if the medal count is less than 6]The old wooden bridge crosses Willow Creek on the western side of the ranch. Its gray boards creak under your paws. Below, the water slides past the roots of an old willow tree.[otherwise]Willow Creek slides quietly under the old wooden bridge. You look down at the willow roots and hope a certain young rabbit is resting his leg.[end if][paragraph break]Upstream, to the north, the creek disappears between limestone walls. Downstream it bends southeast toward the southern pasture. The trail to the bunkhouse is back to the east.[if point-known is true and the stage is 10] On the far side of the bridge, an overgrown trail climbs west into the hills.[end if]".
+The Southern Pasture is southeast of the Willow Bridge.
+
+The Cave Mouth is north of the Willow Bridge. The printed name is "Whispering Shadows Cave". "[if the medal count is less than 4]The creek winds between tall limestone walls to the dark mouth of Whispering Shadows Cave. Strange whispers drift out of it. Every animal on the ranch knows the stories about that cave.[otherwise]The wind is whispering through Whispering Shadows Cave again. This time it sounds almost friendly.[end if][paragraph break]The creek runs south from here to the old bridge. A path leads east to the cemetery."
+
+The Old Cemetery is north of Oak Road. The printed name is "The Old Cemetery". "[if the medal count is less than 7]On the other side of the north pasture, a wrought-iron fence surrounds the old cemetery. Weathered headstones rest beneath the branches of several large oak trees, and an old stone monument stands near the entrance. You lower your voice without being told.[otherwise]The little flags stand straight in the old cemetery. You take off your hat as you pass the gate.[end if][paragraph break]The road runs south to the old oak. One path leads east toward Cross Mountain and another west toward the creek."
+The Cave Mouth is west of the Old Cemetery.
+
+The Mountain Foot is east of the Old Cemetery. The printed name is "The Foot of Cross Mountain". "[if the medal count is less than 3]Cross Mountain rises at the edge of the ranch. The trail up its side is steep and long, and the top is lost in the glare of the sky.[otherwise]Cross Mountain rises at the edge of the ranch. You look all the way up to the top and feel a little taller.[end if][paragraph break]One path runs south to the fishing pond and another west to the old cemetery. The trail goes up."
+The Mountain Foot is north of the Fishing Pond.
+
+The Steep Trail is up from the Mountain Foot. "The trail climbs steeply between cedars and loose rock. At first you led the way with a spring in your step. Now the climb is beginning to take its toll, and everyone is breathing hard.[paragraph break]The trail goes on up. The foot of the mountain is back down."
+
+The Halfway Ledge is up from the Steep Trail. "A narrow ledge, halfway up. 'Are we almost there?' Simon asks. 'Not quite,' Bandit replies from overhead.[paragraph break]You look up the trail. There is still a considerable distance to climb. Your paws ache, and the top seems no closer than before."
+
+The Summit is up from the Halfway Ledge. The printed name is "The Summit of Cross Mountain". "The view is spectacular. Below you stretches the beautiful Texas Hill Country and the familiar landscape of Los Gatitos Ranch.[paragraph break]An old stone wall runs along the top of the mountain. A large, flat stone rests nearby. The trail leads back down."
+
+The Overgrown Trail is west of the Willow Bridge. "Tall grass, cedar trees and thorny bushes have grown across the old trail. It climbs west toward the top of the hill."
+
+Friendship Point is west of the Overgrown Trail. "At the top of the hillside the trees begin to thin. Before you stretches a beautiful view of Los Gatitos Ranch. In the distance you can see the red barn, the ranch house, the fishing pond and the old windmill.[paragraph break]Partially hidden beneath the spreading branches of an old live oak tree is a weathered limestone bench. Tall grass grows around its legs, and moss and lichen cover much of its surface."
+
+To decide which room is the target place:
+    if the stage is 1, decide on Oak Road;
+    if the stage is 2, decide on the Fishing Pond;
+    if the stage is 3, decide on the Mountain Foot;
+    if the stage is 4, decide on the Cave Mouth;
+    if the stage is 5, decide on the Old Bunkhouse;
+    if the stage is 6, decide on the Willow Bridge;
+    if the stage is 7, decide on the Old Cemetery;
+    if the stage is 8, decide on the Southern Pasture;
+    if the stage is 9, decide on the Bell Ruins;
+    decide on Friendship Point.
+
+To decide whether (D - a direction) is a way out:
+    if the room D from the location is not a room, no;
+    if the location is the Willow Bridge and D is west:
+        if point-known is false or the stage is not 10, no;
+    if the location is the Mountain Foot and D is up and the stage is not 3, no;
+    yes.
+
+To say ways out:
+    let N be 0;
+    repeat with D running through directions:
+        if D is a way out:
+            if N is greater than 0, say "; ";
+            say "[D] to [room D from the location]";
+            increment N;
+    if N is 0, say "none".
+
+After printing the locale description:
+    say "[italic type]Paths: [ways out].[roman type][line break]".
+
+Instead of going nowhere:
+    say "There is no path that way. Paths from here: [ways out]."
+
+Instead of going west in the Willow Bridge when point-known is false or the stage is not 10:
+    say "Thick brush crowds the far side of the bridge. There is no path that way. Paths from here: [ways out]."
+
+Instead of going up in the Mountain Foot when the stage is less than 3:
+    say "The trail up Cross Mountain is steep and long. 'That is a hard climb to make on a guess,' says Ellie. You decide to save your legs until a riddle sends you up there."
+
+Instead of going up in the Mountain Foot when the stage is greater than 3:
+    say "Nobody suggests climbing Cross Mountain twice in one day."
+
+Part 4 - Franklin and his friends
+
+The description of the player is "You are Franklin, a young tabby kitten in a Ranger vest, a red bandana and a hat with a red star."
+
+The player carries an old map, a leather-bound journal, a brass compass, a star medallion and a walkie-talkie.
+Understand "aged" or "ranch" as the old map.
+Understand "book" or "leather" or "bound" as the journal.
+The description of the brass compass is "The compass is heavy and cool in your paws. Its needle swings, trembles and settles on north, just as it did for whoever carried it long ago."
+The description of the star medallion is "The medallion is bronze, worn smooth at the edges. The red star in its center is the same star you wear on your own Ranger hat. You wonder who wore it first."
+Understand "red" or "bronze" as the star medallion.
+The description of the walkie-talkie is "Your walkie-talkie. Erin has the other one. (CALL ERIN to use it.)"
+Understand "walkie" or "talkie" or "radio" as the walkie-talkie.
+
+Instead of examining the old map, try map-viewing.
+Instead of examining the journal, try journal-studying.
+Instead of opening the journal, try journal-studying.
+Instead of dropping something, say "A Ranger looks after his gear."
+
+A companion is a kind of person.
+Ellie is a female scenery companion in the Barn. The description is "Your sister Ellie, in her pink hat. She carries a backpack with a first-aid kit, and she is very good at going through a riddle one line at a time."
+Understand "sister" as Ellie.
+Simon is a male scenery companion. The description is "Simon the field mouse. He is small enough to fit almost anywhere, and he is good at working things out."
+Understand "mouse" or "field" as Simon.
+Bandit is a male scenery companion. The description is "Bandit the grackle, glossy and sharp-eyed. He sees a great deal from the air."
+Understand "grackle" or "bird" as Bandit.
+The gang is a scenery companion. The printed name is "your friends". Understand "friends" or "everyone" or "everybody" or "team" or "others" as the gang. The description is "Ellie, Simon and Bandit: the best friends a Ranger could ask for."
+The gang is plural-named.
+
+Every turn:
+    repeat with F running through on-stage companions:
+        unless F is in the location, move F to the location.
+
+Erin is a female scenery person in the Ranch Yard. The description is "Erin runs Los Gatitos Ranch. She knows every corner of it. (TALK TO ERIN if you would like her help with a riddle.)"
+The old wooden chest is scenery in the Barn. The description is "An old wooden chest, hidden for more than a hundred years beneath the floorboards. Inside were an aged map, a leather-bound journal, a brass compass and a medallion bearing a single red star. You are carrying them now."
+
+Journal-studying is an action applying to nothing.
+Carry out journal-studying:
+    say "You carefully open the leather-bound journal. The pages have yellowed with age, and the handwriting has faded. The last entry is dated July 6, 1879, and is signed by Captain William Forest Brocket, Erin's great-great-grandfather.[paragraph break]Captain Brocket was a former Texas Ranger who was rumored to have belonged to a mysterious organization known as the Guardians of Los Gatitos. The Guardians were a group of humans and animals who dedicated themselves to protecting the ranch, helping others and encouraging those around them to do the right thing.[paragraph break]The Guardians hid ten medallions throughout Los Gatitos Ranch. Each medallion represents an important value that every Guardian is expected to possess.[paragraph break][bold type]Curiosity. Patience. Perseverance. Courage. Honesty. Compassion. Respect. Responsibility. Teamwork. Loyalty.[roman type][paragraph break]Those seeking the medallions must do more than simply find them. They must learn and demonstrate the values each medallion represents, advancing through the ranks of the Guardians along the way.[paragraph break]";
+    if journal-read is false:
+        now journal-read is true;
+        say "Your eyes widen with excitement. Could this be the beginning of your greatest adventure yet?[paragraph break][bold type]Chapter 1: The Medallion of Curiosity[roman type][paragraph break]On the last page of the journal, you discover a handwritten riddle.[paragraph break][the riddle][paragraph break]You scratch your head. 'What does that mean?'[paragraph break]'Let's look at the map and go through the riddle one line at a time,' suggests Ellie.[paragraph break](The barn door leads OUT. Type MAP to look at the ranch.)";
+    otherwise:
+        say "On the last page is the first riddle. (Type RIDDLE to read the riddle you are working on.)".
+
+Instead of going from the Barn when journal-read is false:
+    say "'Wait,' says Ellie. 'Let's read the journal first.' (Type READ JOURNAL.)"
+
+After going to the Ranch Yard when friends-met is false:
+    now friends-met is true;
+    now Simon is in the Ranch Yard;
+    now Bandit is in the Ranch Yard;
+    now the gang is in the Ranch Yard;
+    say "You and Ellie hurry out of the barn with the map and the journal.[paragraph break]Erin waves from the porch of the ranch house. 'Franklin! Don't forget to check the water troughs in the southern pasture today.'[paragraph break]'I promise!' you call back.[paragraph break]In the yard you meet Simon the field mouse and Bandit the grackle. 'Where are you two going in such a hurry?' asks Simon.[paragraph break]'We're going on a treasure hunt!' you announce. Naturally, Simon and Bandit want to join the adventure.[paragraph break]You take the brass compass out of your vest. The needle swings, trembles and settles on north.";
+    try looking.
+
+Part 5 - Commands
+
+Section 1 - Help, map, riddle, medallions
+
+Help-seeking is an action out of world. Understand "help" or "about" or "commands" or "info" or "instructions" as help-seeking.
+Carry out help-seeking:
+    say "[bold type]How to play[roman type][line break]Type what you want Franklin to do, then press Enter.[paragraph break]NORTH, SOUTH, EAST, WEST (or N, S, E, W), UP, DOWN, IN, OUT: walk that way.[line break]LOOK: describe where you are.[line break]SEARCH: search the place you are in for the medallion.[line break]EXAMINE something (or X something): look at it closely.[line break]RIDDLE: read the riddle you are solving.[line break]MAP: look at the map of the ranch.[line break]HINT: think the riddle over with Ellie.[line break]TALK TO someone: Erin, at the ranch house, knows the ranch well.[line break]MEDALLIONS: see what you have earned.[paragraph break]Other things to try: LOOK UP, LISTEN, WAIT, REST, LOOK UNDER something, LOOK BEHIND something, PUSH something, CALL ERIN.[paragraph break]You cannot lose, and the story never gets stuck."
+
+Riddle-reading is an action applying to nothing. Understand "riddle" or "read riddle" or "read the riddle" or "read parchment" or "read scroll" as riddle-reading.
+Carry out riddle-reading:
+    if journal-read is false:
+        say "You have not found a riddle yet. Try journal-studying.";
+    otherwise:
+        say "The riddle of the Medallion of [value of the stage]:[paragraph break][the riddle][line break]".
+
+Map-viewing is an action applying to nothing. Understand "map" or "unfold map" as map-viewing.
+To say spot (R - a room):
+    if the location is R:
+        say "*";
+    otherwise:
+        say " ".
+Carry out map-viewing:
+    say "The old map of Los Gatitos Ranch. A star marks where you are.[paragraph break][fixed letter spacing]";
+    say " [spot Cave Mouth]Cave ------ [spot Old Cemetery]Cemetery --- [spot Mountain Foot]Cross Mtn[line break]";
+    say "   |            |             |[line break]";
+    say "   |         [spot Oak Road]Old Oak          |[line break]";
+    say "   |            |             |[line break]";
+    say " [spot Willow Bridge]Bridge - [spot Old Bunkhouse]Bunkhouse - [spot Bell Ruins]Ruins - [spot Ranch Yard]Ranch House - [spot Fishing Pond]Pond[line break]";
+    say "     .                           |[line break]";
+    say "       . . . . . . . . . . .  [spot Southern Pasture]Windmill[line break]";
+    say "[variable letter spacing][line break]North is at the top.[if point-known is true and the stage is 10] Friendship Point is in the hills, west of the bridge.[end if] (To think the riddle over, type HINT.)[line break]".
+
+Medal-checking is an action applying to nothing. Understand "medallions" or "medals" or "rank" or "stars" as medal-checking.
+Carry out medal-checking:
+    say "Rank: [rank title]. Medallions earned: [medal count] of 10.";
+    if the medal count is greater than 0:
+        say "[line break]";
+        repeat with N running from 1 to the medal count:
+            say "  [value of N][line break]".
+
+Section 2 - Searching
+
+Hunting is an action applying to nothing. Understand "search" or "search here" or "search around" or "look for medallion" or "find medallion" or "hunt" as hunting.
+
+To decide whether at the right place:
+    if the location is the target place, yes;
+    if the stage is 3 and the location is the Summit, yes;
+    no.
+
+To search in vain:
+    increment the wrong search count;
+    say "You and your friends search high and low. [one of]The riddle must mean somewhere else.[or]This is not the place the riddle describes.[or]There is no hidden treasure here today.[at random]";
+    if the wrong search count is at least 2:
+        say "[line break]Ellie taps the old map with her paw. 'We keep guessing. Let's think it over (HINT), or ask Erin at the ranch house.'".
+
+Carry out hunting:
+    if the location is the Barn:
+        say "The chest has already given up its treasures: the map, the journal, the compass and the medallion with the red star.";
+    otherwise if journal-read is false:
+        say "Read the journal first.";
+    otherwise if at the right place:
+        let S be the stage;
+        if S is 1, do the oak search;
+        if S is 2, do the pond search;
+        if S is 3, do the mountain search;
+        if S is 4, do the cave search;
+        if S is 5, do the bunkhouse search;
+        if S is 6, do the bridge search;
+        if S is 7, do the cemetery search;
+        if S is 8, do the pasture search;
+        if S is 9, do the ruins search;
+        if S is 10, do the point search;
+    otherwise if the stage is 3 and (the location is the Steep Trail or the location is the Halfway Ledge):
+        say "The riddle says the wall stands where the land meets the sky. That is still above you.";
+    otherwise:
+        search in vain.
+
+Section 3 - Hints and Erin
+
+Hinting is an action applying to nothing. Understand "hint" or "hints" or "clue" or "study map" or "study the map" or "study old map" or "study the old map" as hinting.
+Instead of thinking, try hinting.
+
+Carry out hinting:
+    if journal-read is false:
+        say "'Let's read the journal,' says Ellie. (Type READ JOURNAL.)";
+    otherwise if scene-on is true:
+        say "[scene nudge][line break]";
+    otherwise:
+        count a hint;
+        say "You spread the old map on the ground and the friends put their heads together.[paragraph break][map clue][line break]".
+
+To say map clue:
+    if the stage is 1:
+        say "'One line at a time,' says Ellie. 'What stands without feet and has roots that reach deep into the ground?'[paragraph break]'A tree!' you say. 'But which one? This map is more than a hundred years old. The ranch looked much different back then.'[paragraph break]You study the map a little longer. A road is drawn across it, and wagons used to travel along that road long before there were automobiles.";
+    if the stage is 2:
+        say "You trace the blue shapes on the map with one claw. The riddle wants water with a grassy shore.[paragraph break]'The creek has rocky banks,' says Ellie. 'And the frogs sing loudest somewhere else.'";
+    if the stage is 3:
+        say "At the edge of the ranch, the brown lines on the map crowd close together. That means high, steep ground.[paragraph break]'A trail that grows steep and long,' you read. 'And a wall where the land meets the sky.'";
+    if the stage is 4:
+        say "The creek wiggles across the map like a blue ribbon. In one place the mapmaker drew tall cliffs on both sides of it, and a small dark arch.[paragraph break]'A shelter carved by time,' says Ellie. 'Not carved by people. By water, and by years.'";
+    if the stage is 5:
+        say "Behind the barn, the map shows a small square that is not the barn and not the ranch house. Faded letters beside it say BUNK.[paragraph break]'Where ranch hands rested long ago,' you read.";
+    if the stage is 6:
+        say "On the western side of the ranch, the trail and Willow Creek meet. Two short lines cross the blue.[paragraph break]'Wooden boards, with water passing below,' says Ellie. 'Something travelers cross.'";
+    if the stage is 7:
+        say "Beyond the north pasture, the mapmaker drew a fence, and inside it a few tiny crosses beneath the round shapes of oak trees.[paragraph break]'Where those who came before us sleep,' you read quietly.";
+    if the stage is 8:
+        say "In the southern pasture, the map shows a tall tower with a spiky wheel on top, and a water trough beside it.[paragraph break]'Iron arms that turn in the wind,' says Ellie.[paragraph break]Your ear twitches. The southern pasture. Wasn't there something you were supposed to do there today?";
+    if the stage is 9:
+        say "'How can something have a voice without having a tongue?' asks Simon. 'And how can it sing without taking a breath?' adds Ellie.[paragraph break]'I think the important clue is what it was used for,' you say. 'What would the ranchers have used to call all the ranch hands together?'[paragraph break]Beside the barn, the map shows a thin little tower that you have never seen standing.";
+    if the stage is 10:
+        now point-known is true;
+        say "'Where would someone go to watch the sunset over Los Gatitos Ranch?' Ellie asks. 'There are a lot of places where you can watch the sunset,' Simon replies.[paragraph break]Then Ellie notices something near the western boundary of the ranch: a small drawing of what appears to be a bench. Beside it, written in faded ink, are the words Friendship Point.[paragraph break]'I don't remember ever hearing of Friendship Point,' you say. A thin dotted line leads up to it from the far side of the Willow Creek bridge.".
+
+To say Erin clue:
+    if the stage is 1:
+        say "'Roots and no feet? That's a tree,' says Erin. 'And if it watched the wagons come and go, it must be the old oak by the road. That tree is more than two hundred years old.'";
+    if the stage is 2:
+        say "'Frogs singing by a grassy shore? That's the fishing pond,' says Erin. 'Take your time down there. That pond never did reward anybody for hurrying.'";
+    if the stage is 3:
+        say "'A stone wall where the land meets the sky,' says Erin. 'That's the top of Cross Mountain. It's a steep trail, so take plenty of water.'";
+    if the stage is 4:
+        say "'Limestone walls along the creek,' says Erin. 'That's Whispering Shadows Cave. It's shallow and it's safe, whatever the stories say. Take your lantern and stay together.'";
+    if the stage is 5:
+        say "'Where the ranch hands rested? That would be the old bunkhouse behind the barn,' says Erin. 'Check that the floor is sound before you go in.'";
+    if the stage is 6:
+        say "'Wooden boards with water passing below,' says Erin. 'That's the old bridge over Willow Creek, on the western side of the ranch.'";
+    if the stage is 7:
+        say "Erin's voice grows soft. 'That's the old cemetery, on the other side of the north pasture. Walk gently there.'";
+    if the stage is 8:
+        say "'Iron arms that turn in the wind? That's the old windmill in the southern pasture,' says Erin. 'And Franklin, while you're out there, remember what you promised me this morning.'";
+    if the stage is 9:
+        say "'What about the old bell tower that once stood beside the barn?' says Erin. 'My great-grandfather used that bell to communicate with the ranch hands working out in the fields. There's not much left of it now but ruins.'";
+    if the stage is 10:
+        now point-known is true;
+        say "Erin looks at the old map and a smile crosses her face. 'Friendship Point. I remember that place. There's an old stone bench on a hillside overlooking the ranch. I haven't been up there in years.'[paragraph break]She points to a passage in the journal. Captain Brocket and his closest friends once made a promise at that very spot. No matter what difficulties they faced, they would always stand beside one another and protect the ranch they called home.[paragraph break]'The old trail starts on the far side of the Willow Creek bridge,' says Erin.".
+
+Talking to is an action applying to one visible thing. Understand "talk to [someone]" or "talk with [someone]" or "talk [someone]" or "speak to [someone]" or "ask [someone]" or "greet [someone]" as talking to.
+Instead of asking someone about something, try talking to the noun.
+Instead of telling someone about something, try talking to the noun.
+Instead of answering someone that something, try talking to the noun.
+Instead of asking someone for something, try talking to the noun.
+
+Carry out talking to Erin:
+    if journal-read is false or friends-met is false:
+        say "Erin waves.";
+    otherwise:
+        count a hint;
+        say "You read Erin the riddle.[paragraph break][Erin clue][line break]".
+
+Carry out talking to a companion:
+    if the stage is 9 and scene-on is true and plan-made is false:
+        make the plan;
+    otherwise if the rabbit is in the location and rabbit-saved is false:
+        try erin-calling;
+    otherwise if scene-on is true:
+        say "[scene nudge][line break]";
+    otherwise:
+        say "'One line of the riddle at a time,' says Ellie. (Type HINT to think it over together, or RIDDLE to read it again.)".
+
+Carry out talking to someone (called the listener):
+    if the listener is not Erin and the listener is not a companion:
+        say "[The listener] [have] nothing to say just now."
+
+Persuasion rule for asking people to try doing something:
+    say "Your friends are right beside you, ready to help. (Try TALK TO FRIENDS, or say what Franklin does himself.)";
+    persuasion fails.
+
+Section 4 - More things Franklin can do
+
+Looking up is an action applying to nothing. Understand "look up" or "look upward" or "look upwards" as looking up.
+Carry out looking up:
+    say "Blue Texas sky, and Bandit wheeling overhead."
+
+Looking behind is an action applying to one thing. Understand "look behind [something]" or "search behind [something]" as looking behind.
+Carry out looking behind:
+    say "You find nothing behind [the noun]."
+
+Digging is an action applying to nothing. Understand "dig" or "dig here" or "dig hole" or "dig under roots" or "dig roots" as digging.
+Carry out digging:
+    say "You scratch at the ground for a moment. A Ranger does not dig up the ranch without a good reason."
+
+Resting is an action applying to nothing. Understand "rest" or "sit" or "sit down" or "sit still" or "drink water" or "catch breath" or "take a rest" or "stop" as resting.
+Carry out resting:
+    say "You rest for a moment. It is a fine day on Los Gatitos Ranch."
+
+Encouraging is an action applying to nothing. Understand "encourage" or "encourage friends" or "encourage everyone" or "cheer" or "cheer friends" or "keep going" or "go on" or "climb" as encouraging.
+Carry out encouraging:
+    say "'We can do it!' you say. Your friends agree."
+
+Erin-calling is an action applying to nothing. Understand "call erin" or "call for erin" or "call" or "radio erin" or "fetch erin" or "send bandit" or "send bandit for erin" or "send bandit to erin" or "send bandit to get erin" or "send bandit to fetch erin" or "send for erin" or "call for help" or "get help" as erin-calling.
+Using is an action applying to one thing. Understand "use [something]" as using.
+Carry out using: say "You are not sure how to use that here."
+Instead of using the walkie-talkie, try erin-calling.
+Carry out erin-calling:
+    say "There is no need to call Erin just now."
+
+Helping is an action applying to one visible thing. Understand "help [something]" or "comfort [something]" or "rescue [something]" or "save [something]" as helping.
+Carry out helping:
+    say "That is not needed just now."
+
+Tidying is an action applying to nothing.
+Neatening is an action applying to one thing. Understand "tidy" or "tidy up" or "clean up" or "sweep" or "rake" or "clean" or "tidy cemetery" or "do the tidying" or "clean cemetery" or "clean the cemetery" as tidying.
+Understand "tidy [something]" or "sweep [something]" or "rake [something]" or "straighten [something]" or "gather [something]" or "clear [something]" as neatening.
+Carry out tidying:
+    say "Everything here is tidy enough."
+Carry out neatening:
+    say "That is tidy enough."
+
+Fixing is an action applying to one thing. Understand "fix [something]" or "repair [something]" or "mend [something]" or "join [something]" as fixing.
+Carry out fixing:
+    say "That does not need fixing."
+
+Understand "lift [something]" as taking.
+Understand "flip [something]" or "turn over [something]" as turning.
+
+Part 6 - The scenes
+
+Section 1 - Whoa, questions and nudges
+
+To pose the question:
+    if the pending question is 5:
+        say "What do you see in the mirror?[line break]  1. The bravest, cleverest Texas Ranger in the whole Hill Country[line break]  2. A young kitten who still has much to learn[paragraph break](Type 1 or 2.)";
+    if the pending question is 8:
+        say "What do you say to Bandit?[line break]  1. 'Good idea. Medallion first, trough afterward.'[line break]  2. 'I promised Erin. These cattle are depending on me.'[paragraph break](Type 1 or 2.)";
+    if the pending question is 91:
+        say "A lever needs a long, sturdy branch. Who should look for one?[line break]  1. Simon[line break]  2. Franklin[line break]  3. Bandit, from the air[paragraph break](Type 1, 2 or 3.)";
+    if the pending question is 92:
+        say "Now, who should do what?[line break]  1. Everybody pushes down at once, as hard as they can[line break]  2. Franklin and Ellie push down. Simon watches the timber. Bandit guides from above.[paragraph break](Type 1 or 2.)";
+    if the pending question is 10:
+        say "What do you say to Simon?[line break]  1. 'I'll be quick. Wait here, and I'll come straight back.'[line break]  2. 'We started this adventure together, and we're going to finish it together.'[line break]  3. 'Let's get you home, Simon. The medallion can wait for another day.'[paragraph break](Type 1, 2 or 3.)";
+    say "[line break]".
+
+After reading a command when the pending question is not 0:
+    let N be 0;
+    if the player's command matches "1", now N is 1;
+    if the player's command matches "2", now N is 2;
+    if the player's command matches "3", now N is 3;
+    if N is 0:
+        say "Please answer with a number.[paragraph break]";
+        pose the question;
+    otherwise:
+        answer the question with N;
+    reject the player's command.
+
+To answer the question with (N - a number):
+    let Q be the pending question;
+    now the pending question is 0;
+    if Q is 5:
+        if N is 1:
+            give a whoa saying "A mirror cannot lie, and a Ranger should not lie to himself. Look again, Franklin. Your hat is on backward and there is a cobweb on your ear. What does the mirror really show?";
+            now the pending question is 5;
+            pose the question;
+        otherwise:
+            now honest is true;
+            say "The mirror doesn't show you as the famous Texas Ranger you dream of becoming. It simply shows Franklin, a young kitten who still has much to learn.[paragraph break]You look for a long moment. Then you straighten your hat. That is a fine place to start from.[paragraph break]'Look behind what shows your face,' Ellie reminds you.";
+    if Q is 8:
+        if N is 1:
+            give a whoa saying "You made a promise this morning, and these cattle are thirsty now. A Guardian does not measure duty by convenience. What did you promise Erin?";
+            now the pending question is 8;
+            pose the question;
+        otherwise:
+            now promise-kept is true;
+            say "You think for a moment. 'I promised Erin that I would check the water troughs. These cattle are depending on me. Finding the medallion will have to wait.'[paragraph break]You discover that a fallen branch has damaged the pipe supplying water to the trough.";
+    if Q is 91:
+        if N is 1:
+            say "Simon finds a splendid branch and pulls with all his might. The branch does not notice. It is forty times his size.[paragraph break]";
+            now the pending question is 91;
+            pose the question;
+        otherwise if N is 2:
+            say "You poke about in the brush and come back with a stick. It snaps the moment you lean on it.[paragraph break]";
+            now the pending question is 91;
+            pose the question;
+        otherwise:
+            say "Bandit flies above the ruins and spots a long, sturdy branch nearby.[paragraph break]The lever needs something to rest on. Ellie finds a large rock that can serve as a fulcrum.[paragraph break]After making sure the surrounding debris is stable, the friends work together to position the branch beneath the fallen timber.[paragraph break]";
+            now the pending question is 92;
+            pose the question;
+    if Q is 92:
+        if N is 1 or N is 3:
+            say "Four friends pile onto the end of the branch. It dips, the timber lifts, and nobody at all is watching where it goes. It swings sideways and drops back with a crash.[paragraph break]'We need eyes as well as paws,' says Simon, from behind a rock.[paragraph break]";
+            now the pending question is 92;
+            pose the question;
+        otherwise:
+            say "You and Ellie push down on the branch while Simon watches the timber's movement from a safe distance. Bandit guides you from above.[paragraph break]Slowly, the timber shifts just enough to expose the foundation stone. 'We did it!' Ellie cheers.[paragraph break]You brush away the dirt surrounding the stone. Behind a small removable panel, you discover another weathered metal box.[paragraph break]The four friends gather around as you open it. Inside is the ninth medallion: TEAMWORK.[paragraph break][italic type]The strength of a Guardian is not measured by what he can accomplish alone, but by what he can accomplish with others.[roman type][paragraph break]You look at your friends. 'Bandit found the branch, Ellie found the rock, Simon figured out how to move the timber, and we all worked together.'[paragraph break]A good Ranger doesn't need to have all the answers. Sometimes the most important thing a leader can do is recognize the abilities of others and bring them together.[paragraph break]Inside the box is one final parchment scroll. Only one medallion remains. It is the longest riddle of all.";
+            award the medallion;
+    if Q is 10:
+        if N is 1:
+            give a whoa saying "Simon is hurt, and the sun is going down. The riddle warned that neither gold nor fortune should make you leave a friend to fall. What matters more than the last medallion?";
+            now the pending question is 10;
+            pose the question;
+        otherwise:
+            if N is 2:
+                say "Ellie removes the first-aid kit from her backpack and checks Simon's ankle. You contact Erin on your walkie-talkie to let her know what has happened.[paragraph break]After resting and making sure Simon can comfortably continue, the friends slowly resume their journey, with you and Ellie helping Simon along the trail. Bandit flies ahead to make sure the remaining path is clear.[paragraph break]";
+            otherwise:
+                say "Ellie wraps Simon's ankle with a bandage from her first-aid kit, and you call Erin on your walkie-talkie. Together you help Simon down the hill, one careful step at a time. The sun sets behind you, and nobody looks back at it.[paragraph break]The next evening Simon's ankle is rested and wrapped, and the four friends set out again. This time you go slowly, with you and Ellie helping Simon along the trail and Bandit flying ahead.[paragraph break]";
+            now scene-on is true;
+            say "'Look over there!' Bandit calls.[paragraph break]";
+            move the player to Friendship Point.
+
+To say scene nudge:
+    if the stage is 1:
+        say "'The riddle says the tree holds the secret,' says Ellie. 'We have looked down. What about up?' (Try LOOK UP.)";
+    if the stage is 2:
+        if outcrop-noticed is false:
+            say "'Do not hurry, do not race,' says Ellie. 'Let's stop and look carefully.' (Try WAIT, or LOOK.)";
+        otherwise:
+            say "The loose, flat stones on the outcrop are worth a closer look. (Try MOVE STONES.)";
+    if the stage is 3:
+        if the location is the Summit:
+            say "'Behind a stone that rests alone,' says Simon. 'Behind, not under.' (Try EXAMINE WALL.)";
+        otherwise if the location is the Steep Trail and rested is false:
+            say "'Let's catch our breath,' says Ellie. (Try REST.)";
+        otherwise:
+            say "'One section of the trail at a time,' says Ellie. (Go UP.)";
+    if the stage is 4:
+        if listened is false:
+            say "'What is really making that sound?' wonders Ellie. (Try LISTEN.)";
+        otherwise:
+            say "The entrance is safe, and your lantern is lit. (Go IN.)";
+    if the stage is 5:
+        if honest is false:
+            say "'Something that shows our faces,' says Simon. (Try EXAMINE MIRROR.)";
+        otherwise:
+            say "'Look behind what shows your face,' says Ellie. (Try LOOK BEHIND MIRROR.)";
+    if the stage is 6:
+        if rabbit-saved is false:
+            say "'He needs someone who knows how to help,' says Ellie. Bandit could fly to the ranch house in no time. (Try CALL ERIN.)";
+        otherwise:
+            say "Now the bridge can have your full attention. (Try SEARCH.)";
+    if the stage is 7:
+        if tidied is false:
+            say "Flags have fallen over, and leaves cover the old headstones. (Try TIDY.)";
+        otherwise:
+            say "'Find the stone that bears no name,' says Ellie. There are three stones to look at. (Try EXAMINE MONUMENT.)";
+    if the stage is 8:
+        if promise-kept is false:
+            say "You promised Erin.";
+        otherwise if pipe-fixed is false:
+            say "Some jobs need tools, and somebody who knows how to use them. (Try CALL ERIN.)";
+        otherwise:
+            say "The work is done. The old windmill is waiting. (Try SEARCH.)";
+    if the stage is 9:
+        say "There are four friends standing here, and each one is good at something different. (Try TALK TO FRIENDS.)";
+    if the stage is 10:
+        say "'Beneath a seat of weathered stone,' says Ellie. (Try LOOK UNDER BENCH.)".
+
+Section 2 - Chapter 1 Curiosity
+
+The oak tree is scenery in Oak Road. Understand "old" or "trunk" or "branch" or "branches" or "knot" or "knots" or "leaves" as the oak tree. The description is "The old oak is enormous, with branches as thick as fence posts and a trunk wider than a wagon."
+The great roots are scenery in Oak Road. Understand "root" or "ground" or "dirt" or "moss" or "acorns" as the great roots. The description is "Great gnarled roots, deep in moss and acorns."
+The great roots are plural-named.
+
+To do the oak search:
+    if hole-found is true:
+        say "The hole in the trunk has given up its secret.";
+    otherwise if scene-on is false:
+        now scene-on is true;
+        say "Wagons used to travel along this road long before there were automobiles.[paragraph break]You circle the great roots. You find acorns, a beetle and a great deal of moss, but no treasure.";
+    otherwise:
+        dig at the oak.
+
+To dig at the oak:
+    now scene-on is true;
+    if dug is false:
+        now dug is true;
+        say "You dig until your paws are brown. You find a worm, who is not pleased, and nothing else.[paragraph break]'The riddle says the tree holds the secret,' says Ellie. 'It doesn't say the dirt does.'";
+    otherwise:
+        say "There is nothing among the roots but moss, acorns and one annoyed worm.".
+
+To spot the hole:
+    now scene-on is true;
+    now hole-found is true;
+    say "You step back and look up, one branch at a time. Then you notice something unusual.[paragraph break]'Look! There's a hole in the trunk just above that big branch.'[paragraph break]Bandit flies up to investigate. 'I can see something inside, but the opening is too small for me to get a good look.'[paragraph break]'Let me try,' says Simon. 'I'm small enough to fit through.'[paragraph break]Simon climbs the tree and carefully squeezes through the opening. A few moments later, he emerges carrying a small, weathered metal box.[paragraph break]Inside is a bronze medallion bearing a red star and the word CURIOSITY.[paragraph break]You smile. Asking questions and looking beyond the obvious have led you to your first discovery. Your adventure has only just begun.[paragraph break]There is also a small piece of parchment containing another riddle. You unfold it and read it aloud.";
+    award the medallion.
+
+Instead of digging in Oak Road when the stage is 1, dig at the oak.
+Instead of searching the great roots when the stage is 1, dig at the oak.
+Instead of looking under the great roots when the stage is 1, dig at the oak.
+Instead of looking up in Oak Road when the stage is 1, spot the hole.
+Instead of examining the oak tree when the stage is 1, spot the hole.
+Instead of searching the oak tree when the stage is 1, spot the hole.
+Instead of climbing the oak tree when the stage is 1, spot the hole.
+Instead of climbing the oak tree, say "The oak has kept its secrets for two hundred years. You leave it in peace."
+
+Instead of going from Oak Road when the stage is 1 and scene-on is true and leaving-whoa is false:
+    now leaving-whoa is true;
+    give a whoa saying "A Ranger does not give up on a clue after one look. You have searched the ground, but you have not looked everywhere yet. Where have you not looked?".
+
+Section 3 - Chapter 2 Patience
+
+The rocks are scenery in the Fishing Pond. Understand "rock" as the rocks. The description is "Hundreds of rocks, scattered all around the pond."
+The rocks are plural-named.
+The pond water is scenery in the Fishing Pond. Understand "pond" or "shore" or "frogs" or "frog" or "turtle" or "grass" or "surroundings" as the pond water. The description is "Still green water, a grassy shore, and frogs singing all along it."
+The limestone outcrop is scenery. Understand "outcropping" or "stones" or "stone" or "flat" or "loose" or "hollow" as the limestone outcrop. The description is "An outcropping of limestone near the grassy shoreline. There are some loose, flat stones near the top."
+
+To do the pond search:
+    if scene-on is false:
+        now scene-on is true;
+        say "Frogs are singing all along the grassy shore.[paragraph break]You immediately begin looking beneath rocks near your favorite fishing spot. 'Where would someone hide a treasure around here?' Ellie wonders.[paragraph break]After several unsuccessful attempts, you begin to grow impatient. 'There are hundreds of rocks around this pond. We could be here all day!'";
+    otherwise if outcrop-noticed is true:
+        shift the stones;
+    otherwise:
+        flip rocks over.
+
+To flip rocks over:
+    if scene-on is false:
+        do the pond search;
+    otherwise:
+        increment the flip count;
+        if the flip count is 1:
+            say "You flip rocks with both front paws. Under one is a snail. Under the next is a smaller snail. A frog hops out of your way and gives you a look.";
+        otherwise if the flip count is 2:
+            give a whoa saying "The riddle says: do not hurry, do not race. Flipping rocks faster will only cover you in mud. What would a patient Ranger do?";
+        otherwise:
+            say "More rocks, more mud. 'Do not hurry, do not race,' Ellie reminds you.".
+
+To notice the outcrop:
+    now outcrop-noticed is true;
+    now the limestone outcrop is in the Fishing Pond;
+    say "'Remember what the riddle says,' says Ellie. 'Do not hurry, do not race.'[paragraph break]You take a slow breath. Instead of continuing to search randomly, you all stop and carefully examine your surroundings.[paragraph break]Across the pond, you notice an outcropping of limestone near the grassy shoreline. You make your way around the pond to investigate.[paragraph break]'Look!' you exclaim. 'There are some loose, flat stones near the top.'".
+
+To shift the stones:
+    say "Carefully moving the stones, you discover a small hollow concealed beneath them. Inside rests another weathered metal box.[paragraph break]You open it to reveal the Medallion of PATIENCE.[paragraph break]'I guess rushing around wasn't helping us much,' you admit.[paragraph break]'Sometimes slowing down helps us get where we're going a little faster,' Ellie replies.[paragraph break]Etched into the lid of the box is another riddle. You brush the dirt from the lid. The letters are small and deep.";
+    now the limestone outcrop is nowhere;
+    award the medallion.
+
+Instead of searching or turning or taking or pushing or pulling or looking under the rocks when the stage is 2, flip rocks over.
+Instead of waiting or listening or resting in the Fishing Pond when the stage is 2 and scene-on is true and outcrop-noticed is false, notice the outcrop.
+Instead of looking in the Fishing Pond when the stage is 2 and scene-on is true and outcrop-noticed is false, notice the outcrop.
+Instead of examining or searching the pond water when the stage is 2 and scene-on is true and outcrop-noticed is false, notice the outcrop.
+Instead of searching or turning or taking or pushing or pulling or looking under or opening the limestone outcrop, shift the stones.
+
+Section 4 - Chapter 3 Perseverance
+
+The stone wall is scenery in the Summit. Understand "old" or "ancient" or "stones" as the stone wall. The description is "An old wall of stones laid with patient hands, running along the top of the mountain."
+The flat stone is scenery in the Summit. Understand "large" or "big" as the flat stone. The description is "A large, flat stone, resting on the ground near the wall."
+
+To do the mountain search:
+    if the location is the Mountain Foot:
+        now scene-on is true;
+        say "'It's a difficult hike,' Bandit warns. 'The trail is steep, but once you reach the top, you can see for miles.'[paragraph break]'A Ranger is always ready for a good hike,' you declare. 'Let's go!'[paragraph break]The wall the riddle speaks of stands where the land meets the sky. The trail leads UP.";
+    otherwise:
+        do the wall search.
+
+To do the wall search:
+    say "Looking more closely, you notice a loose stone in the wall, set a little apart from the others. You carefully remove it, revealing another metal box hidden behind it.[paragraph break]Inside is the Medallion of PERSEVERANCE.[paragraph break]You look back toward the trail you have just climbed. The journey has been difficult, but reaching the summit makes every step worthwhile. Perseverance does not mean never becoming tired or discouraged. It means continuing toward your goal despite the difficulties you encounter.[paragraph break]Inside the box is another riddle. High on Cross Mountain, with the whole ranch spread out below, you unfold it.";
+    award the medallion.
+
+After going up from the Mountain Foot:
+    now scene-on is true;
+    say "You gather your supplies and begin the climb.";
+    continue the action.
+
+Instead of going down in the Steep Trail when the stage is 3 and trail-whoa is false:
+    now trail-whoa is true;
+    give a whoa saying "The climb has only just begun. Being tired is not a reason to quit. It is a reason to rest. What would help the friends keep going?".
+
+Instead of going up in the Steep Trail when rested is false:
+    now rested is true;
+    say "You charge up the trail. For about a minute you are very fast. Then your legs turn to noodles and you have to lie down in the middle of the path.[paragraph break]By the time the others catch up, you have learned something about mountains. Nobody gets up one in a single dash.[paragraph break]You rest, drink some water, and get ready to go on at a steady pace."
+
+Instead of resting or waiting in the Steep Trail:
+    now rested is true;
+    say "You all stop to catch your breath and drink some water. That is better."
+
+Instead of going down in the Halfway Ledge when the stage is 3 and ledge-whoa is false:
+    now ledge-whoa is true;
+    give a whoa saying "You have come too far to turn around now. Perseverance means going on even when you are tired and discouraged. How can the friends help each other reach the top?".
+
+Instead of encouraging in the Halfway Ledge, try going up.
+Instead of encouraging in the Steep Trail, try going up.
+Instead of resting or waiting in the Halfway Ledge, say "You stop to catch your breath and drink some water. The top is still up there, waiting."
+
+After going up from the Halfway Ledge:
+    say "Rather than giving up, you encourage one another and continue, taking one section of the trail at a time.[paragraph break]Finally, you reach the summit.";
+    continue the action.
+
+Instead of looking under or pushing or pulling or taking or turning or searching the flat stone:
+    if the stage is 3:
+        say "You heave up one edge of the flat stone. A lizard blinks at you from underneath and then goes back to sleep. There is no box.[paragraph break]'The riddle says behind a stone,' says Simon. 'Not under one.'";
+    otherwise:
+        say "The lizard would rather not be disturbed again."
+Instead of examining or searching or looking behind the stone wall when the stage is 3, do the wall search.
+Instead of examining the stone wall, say "The old wall has stood here for more than a hundred years. One gap shows where a certain loose stone used to be."
+
+Section 5 - Chapter 4 Courage
+
+The cave entrance is scenery in the Cave Mouth. Understand "cave" or "mouth" or "dark" or "whispers" or "whisper" or "moans" or "sound" or "sounds" or "limestone" or "walls" as the cave entrance. The description is "A dark opening in the limestone, just tall enough for a kitten to walk into."
+
+To do the cave search:
+    if scene-on is false:
+        now scene-on is true;
+        say "'But that place is haunted!' Simon protests. 'Every animal on the ranch knows the stories about that cave.'[paragraph break]From inside come strange sounds resembling whispers and moans. Simon takes a step backward. 'Did you hear that?'";
+    otherwise:
+        venture into the cave.
+
+To venture into the cave:
+    if scene-on is false:
+        do the cave search;
+    otherwise if listened is true:
+        say "The lantern casts strange shadows across the limestone walls. As you move, the shadows seem to move with you.[paragraph break]'It's just our shadows,' you reassure Simon.[paragraph break]The friends remain together as you explore the shallow cave. Near the back, you notice a small hollow in the limestone. Inside rests another metal box.[paragraph break]You open it to discover the Medallion of COURAGE.[paragraph break]'I was still a little scared,' Simon admits.[paragraph break]'So was I,' you reply. 'Being courageous doesn't mean you're never afraid. It means making the right decision even when you are afraid.'[paragraph break]Also inside the box is another parchment scroll. By the light of the lantern, you unroll it.";
+        award the medallion;
+    otherwise if charged is false:
+        now charged is true;
+        say "You dash into the dark without your lantern and run nose-first into a wall of cold limestone.[paragraph break]Ellie pulls you back out by the tail. 'Being brave is not the same as being careless,' she says. 'You didn't even look where you were going.'";
+    otherwise:
+        say "Your nose is still sore. Perhaps find out what is making that sound before you go in again.".
+
+To listen at the cave:
+    now scene-on is true;
+    now listened is true;
+    say "Your heart is thumping, but you stay where you are and listen.[paragraph break]'Rangers must learn to recognize the difference between imagined fears and actual dangers,' you say. 'We shouldn't let our fears stop us from doing something worthwhile.'[paragraph break]You listen carefully at the entrance. 'It's the wind moving through the openings in the limestone. That's how the cave got its name.'[paragraph break]After checking that the entrance is safe, you turn on your lantern.".
+
+Instead of listening in the Cave Mouth when the stage is 4 and listened is false, listen at the cave.
+Instead of waiting in the Cave Mouth when the stage is 4 and scene-on is true and listened is false, listen at the cave.
+Instead of examining the cave entrance when the stage is 4 and scene-on is true and listened is false, listen at the cave.
+Instead of going inside in the Cave Mouth:
+    if the stage is 4:
+        venture into the cave;
+    otherwise if the stage is less than 4:
+        say "Strange whispers drift out of the cave. Nobody can think of a good reason to go inside. Not today, anyway.";
+    otherwise:
+        say "The shallow cave is empty now, except for the friendly wind."
+Instead of entering or searching the cave entrance, try going inside.
+
+Instead of going from the Cave Mouth when the stage is 4 and scene-on is true and listened is false and leaving-whoa is false:
+    now leaving-whoa is true;
+    give a whoa saying "Hold on. You do not even know what you would be running from. A Ranger finds out whether a danger is real before he bolts. What should you do first?".
+
+Section 6 - Chapter 5 Honesty
+
+The rusty horseshoe is scenery in the Old Bunkhouse. Understand "horse" or "shoe" as the rusty horseshoe. The description is "A rusty horseshoe, hanging on a nail."
+The faded calendar is scenery in the Old Bunkhouse. The description is "A faded calendar, hanging on a nail. It still shows a month from long, long ago."
+The old mirror is scenery in the Old Bunkhouse. Understand "reflection" or "glass" as the old mirror. The description is "A mirror, cloudy with dust, hanging on a nail on the back wall."
+The nails are scenery in the Old Bunkhouse. Understand "nail" or "wall" or "cots" or "stove" as the nails. The description is "Three things hang on nails along the walls: a rusty horseshoe, a faded calendar and an old mirror."
+The nails are plural-named.
+
+To do the bunkhouse search:
+    if scene-on is false:
+        now scene-on is true;
+        say "The abandoned bunkhouse has seen better days. Several windows are broken, and dust covers nearly everything inside.[paragraph break]After making sure it is safe to enter, you step through the door. Things are still hanging on nails all along the walls: a rusty horseshoe, a faded calendar and an old mirror.[paragraph break]'The treasure is hidden behind something hanging on a nail,' Ellie says. 'Something that shows us as we really are,' you add. 'And something that shows our faces,' says Simon.";
+    otherwise:
+        say "Three things hang on nails: a rusty horseshoe, a faded calendar and an old mirror. Which one should you look behind?".
+
+To handle the mirror:
+    if the stage is less than 5:
+        say "Something on the back wall catches the light, but dust lies thick on everything in there. You have no reason to go poking about inside. Not yet.";
+    otherwise if the stage is greater than 5:
+        say "The mirror is back in its place. A young kitten looks out of it, hat on straight.";
+    otherwise if honest is false:
+        now scene-on is true;
+        say "'A mirror!' Bandit exclaims. 'It speaks no words, yet cannot lie.'[paragraph break]The mirror is cloudy with dust. You wipe it with your paw and pause to look at your reflection.[paragraph break]";
+        now the pending question is 5;
+        pose the question;
+    otherwise:
+        say "Carefully lifting the mirror away from the wall, you discover a small hollow containing another metal box.[paragraph break]Inside is the Medallion of HONESTY.[paragraph break]You look at your reflection once more. Honesty means more than telling the truth to others. It also means being truthful with yourself, recognizing your mistakes and accepting who you really are.[paragraph break]Beneath the medallion is another riddle.";
+        award the medallion.
+
+Instead of examining or searching or looking behind or taking or pulling or pushing or turning or rubbing or looking under the old mirror, handle the mirror.
+Instead of searching or looking behind or taking or pulling or pushing or turning or looking under the rusty horseshoe:
+    if the stage is 5:
+        now scene-on is true;
+        say "You lift the horseshoe off its nail. Behind it is a horseshoe-shaped patch of clean wall. A horseshoe may be lucky, but it does not show anybody their face.";
+    otherwise:
+        say "Leave the old horseshoe on its nail. It may be lucky."
+Instead of searching or looking behind or taking or pulling or pushing or turning or looking under the faded calendar:
+    if the stage is 5:
+        now scene-on is true;
+        say "The calendar tells the date, and the wrong date at that. There is nothing behind it but a spider, who waves.";
+    otherwise:
+        say "The spider behind the calendar would rather be left alone."
+Instead of going inside in the Old Bunkhouse, try hunting.
+
+Section 7 - Chapter 6 Compassion
+
+The wooden boards are scenery in the Willow Bridge. Understand "bridge" or "board" or "timber" or "timbers" or "structure" as the wooden boards. The description is "Gray wooden boards, worn by more than a hundred years of crossing."
+The wooden boards are plural-named.
+The willow roots are scenery in the Willow Bridge. Understand "willow" or "tree" or "creek" or "bank" or "water" or "embankment" as the willow roots. The description is "The exposed roots of an old willow tree, down on the creek bank."
+The willow roots are plural-named.
+The young rabbit is a male scenery animal. Understand "bunny" or "leg" as the young rabbit. The description is "A young rabbit, trembling among the willow roots. He has injured his leg and cannot climb back up the embankment."
+
+To do the bridge search:
+    if scene-on is false:
+        now scene-on is true;
+        now the young rabbit is in the Willow Bridge;
+        say "You are excited. You have already discovered five of the ten medallions, and you are eager to find the sixth.[paragraph break]As you step toward the boards, you hear a faint cry coming from the creek bank.[paragraph break]Among the exposed roots of an old willow tree is a young rabbit. The rabbit has injured his leg and cannot climb back up the embankment.[paragraph break]You look toward the bridge. You are certain the next medallion is hidden somewhere beneath its wooden boards. 'We're almost there!' Bandit calls from above.";
+    otherwise if rabbit-saved is false:
+        if search-whoa is false:
+            now search-whoa is true;
+            give a whoa saying "Somebody small is hurt and frightened right now. The riddle said it plainly: should someone need a helping hand, your search must wait. What comes first?";
+        otherwise:
+            say "The rabbit cries out again. Your search must wait.";
+    otherwise:
+        say "With the rabbit safely in Erin's care, you return to the bridge.[paragraph break]As you examine the old wooden structure, you notice a small red star carved into the side of one of the supporting timbers. Just beneath it is a loose wooden board. Behind the board, resting inside a small hollow, is another weathered metal box.[paragraph break]Inside is a beautiful bronze medallion bearing a red star surrounded by two helping hands. Across the top is a single word: COMPASSION.[paragraph break]You turn the medallion over and read the inscription.[paragraph break][italic type]The greatest treasure is not what we find for ourselves, but what we give of ourselves to others.[roman type][paragraph break]You smile as you realize that you discovered the meaning of the sixth medallion before you even found the box.[paragraph break]Also inside is another parchment scroll. You unroll it and read the next riddle aloud.";
+        award the medallion.
+
+To rescue the rabbit:
+    now rabbit-saved is true;
+    now the young rabbit is nowhere;
+    say "You look back at the frightened rabbit. 'The medallion has been waiting for more than a hundred years,' you tell Bandit. 'I think it can wait a little longer.'[paragraph break]You ask Bandit to fly back to the ranch house and get Erin. While waiting, you stay with the rabbit, talking to him and reassuring him that help is on the way.[paragraph break]When Erin arrives, she carefully rescues the rabbit and prepares to take him back to the ranch house to care for his injured leg.[paragraph break]Before leaving, Erin smiles at you. 'Sometimes the most important thing we discover on an adventure isn't what we were looking for.'".
+
+Instead of searching or looking under or taking or pulling or pushing or opening the wooden boards when the stage is 6, do the bridge search.
+Instead of taking or pushing or pulling the young rabbit:
+    say "You try to lift the rabbit, who cries out and pulls away. His leg hurts too much to be moved.[paragraph break]'We could make it worse,' says Ellie. 'He needs someone who knows how to help.'"
+Instead of helping or talking to or touching the young rabbit, rescue the rabbit.
+Instead of erin-calling when the young rabbit is in the location, rescue the rabbit.
+Instead of waiting when the young rabbit is in the location, say "You sit with the rabbit and talk to him softly. He needs more help than a kitten can give."
+
+Section 8 - Chapter 7 Respect
+
+The elderly man is a male scenery person. Understand "old" or "gentleman" as the elderly man. The description is "An elderly man, standing beside one of the headstones and holding a small American flag."
+The fallen flags are scenery. Understand "flag" or "american" as the fallen flags. The description is "Several small American flags have fallen over."
+The fallen flags are plural-named.
+The dead leaves are scenery. Understand "leaf" or "branches" or "branch" or "graves" or "grave" as the dead leaves. The description is "Leaves and fallen branches have covered some of the older headstones."
+The dead leaves are plural-named.
+The Brocket headstone is scenery in the Old Cemetery. Understand "tall" or "stone" or "headstones" or "j" or "t" as the Brocket headstone. The description is "The stone reads J. T. Brocket, Ranch Hand, Founder. A fine stone, and a name that you know. But the riddle asks for a stone that bears no name."
+The lamb stone is scenery in the Old Cemetery. Understand "small" or "little" or "carved" as the lamb stone. The description is "A small stone with a lamb carved on top. The letters are nearly worn away, but there is a name here, and two dates very close together. Ellie brushes a leaf from the little lamb. This is not the stone, but nobody minds having stopped."
+The old monument is scenery in the Old Cemetery. Understand "stone" or "star" or "base" or "panel" or "entrance" as the old monument.
+
+To do the cemetery search:
+    if scene-on is false:
+        now scene-on is true;
+        now the elderly man is in the Old Cemetery;
+        now the fallen flags are in the Old Cemetery;
+        now the dead leaves are in the Old Cemetery;
+        say "The cemetery dates back to the earliest days of Los Gatitos Ranch.[paragraph break]An elderly man is standing beside one of the headstones, holding a small American flag. He greets the four friends and explains that many of the people buried there helped build Los Gatitos Ranch. Some were ranch hands, while others were farmers, teachers and soldiers. 'Every one of them had a story,' he explains. 'And every one of them deserves to be remembered.'[paragraph break]As you walk softly through the cemetery, Ellie notices that several small American flags have fallen over. Simon discovers that leaves and fallen branches have covered some of the older headstones.[paragraph break]Near the entrance, you can see an old stone monument that might be worth a closer look.";
+    otherwise if tidied is false:
+        if search-whoa is false:
+            now search-whoa is true;
+            give a whoa saying "Look around, partner. Flags have fallen and leaves cover the names of people who built this ranch. Respect is something you show by what you do. What needs doing here?";
+        otherwise:
+            say "The flags are still lying in the grass. The treasure hunt can wait.";
+    otherwise:
+        reveal the monument.
+
+To do the tidying:
+    if the stage is not 7 or scene-on is false:
+        say "You walk softly, and leave everything as you found it.";
+    otherwise if tidied is true:
+        say "The flags stand straight and the headstones are clear.";
+    otherwise:
+        now tidied is true;
+        now the fallen flags are nowhere;
+        now the dead leaves are nowhere;
+        say "Without being asked, you and your friends put your treasure hunt on hold.[paragraph break]You straighten the flags, gather the fallen branches and carefully clear away the leaves without disturbing the graves.[paragraph break]The elderly man smiles as he watches you work. 'Respect isn't just something you talk about,' he tells you. 'It's something you demonstrate through your actions.'[paragraph break]Now, which stone bears no name? There is the tall Brocket headstone, a small stone with a lamb carved on top, and the old monument near the entrance.".
+
+To reveal the monument:
+    say "Unlike the headstones, the monument bears no name. Instead, carved into its surface is a single, faded red star. It was placed there long ago to honor everyone who helped establish Los Gatitos Ranch.[paragraph break]You examine its base and discover a small wooden panel fitted into a recess in the stone. Carefully opening it, you discover another weathered metal box.[paragraph break]Inside is the seventh medallion. Its bronze surface bears a red star surrounded by a circle of figures standing together. Across the top is a single word: RESPECT.[paragraph break][italic type]The worth of another is not measured by their position, possessions or power, but by the dignity that belongs to everyone.[roman type][paragraph break]You look around the cemetery. Although you never met the people buried there, their lives helped shape the world you enjoy today. Respect is something that should be shown to the living as well as to those who came before them.[paragraph break]Before leaving, you remove your hat and quietly thank those who helped make Los Gatitos Ranch what it is today.[paragraph break]As you reach the cemetery gate, Ellie speaks up. 'What does the next riddle say?'";
+    award the medallion.
+
+Instead of tidying in the Old Cemetery, do the tidying.
+Instead of neatening something in the Old Cemetery, do the tidying.
+Instead of rubbing something in the Old Cemetery, do the tidying.
+Instead of taking or pushing or pulling or turning the fallen flags, do the tidying.
+Instead of taking or pushing or pulling the dead leaves, do the tidying.
+Instead of helping or talking to the elderly man:
+    if tidied is true:
+        say "'Every one of them deserves to be remembered,' says the elderly man.";
+    otherwise:
+        do the tidying.
+Instead of examining the old monument:
+    if the stage is 7 and scene-on is true and tidied is true:
+        reveal the monument;
+    otherwise if the stage is greater than 7:
+        say "The monument bears no name, only a faded red star. It honors everyone who helped establish Los Gatitos Ranch.";
+    otherwise:
+        say "An old stone monument near the cemetery entrance. Unlike the headstones, it bears no name. It does not feel right to go poking around it without a good reason."
+Instead of searching or opening or looking under or looking behind or pushing or pulling the old monument:
+    if the stage is 7:
+        do the cemetery search;
+    otherwise:
+        try examining the old monument.
+
+Section 9 - Chapter 8 Responsibility
+
+The old windmill is scenery in the Southern Pasture. Understand "tower" or "blades" or "foundation" or "block" or "blocks" or "star" or "mill" as the old windmill. The description is "A tall steel tower with rusty blades that creak as they turn. Tall grass grows around its limestone foundation."
+The water trough is scenery in the Southern Pasture. Understand "troughs" as the water trough. The description is "[if pipe-fixed is true]Fresh water fills the trough.[otherwise if the stage is 8 and scene-on is true]The trough is nearly empty.[otherwise]A long water trough, with cattle crowded around it.[end if]".
+The cattle are scenery in the Southern Pasture. Understand "cows" or "cow" or "herd" as the cattle. The description is "[if pipe-fixed is true]The cattle drink contentedly.[otherwise]The cattle are gathered around the water trough.[end if]".
+The cattle are plural-named.
+The broken pipe is scenery. Understand "pipes" or "branch" as the broken pipe. The description is "A fallen branch has damaged the pipe supplying water to the trough."
+
+To do the pasture search:
+    if scene-on is false:
+        now scene-on is true;
+        now the broken pipe is in the Southern Pasture;
+        say "The windmill's tall steel tower can be seen from far across the grass.[paragraph break]Earlier this morning, you promised Erin that you would check the water troughs out here. With all the excitement surrounding the discovery of the medallions, you have nearly forgotten.[paragraph break]Simon notices the cattle gathered around the water trough. 'Why aren't they drinking?'[paragraph break]You walk over to investigate. The trough is nearly empty, and the cattle are becoming restless. Off in the distance stands the old windmill. You are so close to finding the eighth medallion.[paragraph break]'We could find the medallion first and come back afterward,' suggests Bandit.[paragraph break]";
+        now the pending question is 8;
+        pose the question;
+    otherwise if pipe-fixed is false:
+        say "The cattle come first. The pipe that feeds their trough is broken.";
+    otherwise:
+        say "With your work completed, the four friends continue toward the old windmill.[paragraph break]Its rusty blades creak as they slowly turn in the afternoon breeze. Simon spots something unusual on one of the limestone foundation blocks. 'Franklin! Look at this!'[paragraph break]Carved into the stone is a small red star. You brush away the dirt and discover a removable stone panel. Behind it, tucked inside a hollow in the foundation, is another weathered metal box.[paragraph break]The friends gather around as you open the box. Inside is the eighth medallion. Its bronze surface bears a red star surrounded by the image of an old windmill. Across the top is a single word: RESPONSIBILITY.[paragraph break][italic type]A Guardian does not measure duty by convenience, but by the needs of those who depend upon him.[roman type][paragraph break]Ellie smiles. 'Franklin, you earned that medallion before we even got here.'[paragraph break]You look back toward the cattle drinking from the freshly filled water trough. Being a Guardian of Los Gatitos isn't simply about collecting ten medallions. It's about becoming the kind of Ranger who deserves to carry them.[paragraph break]In the box is one more riddle. It leaves the friends somewhat puzzled.";
+        award the medallion.
+
+To get the pipe mended:
+    now pipe-fixed is true;
+    now the broken pipe is nowhere;
+    say "You call Erin on your walkie-talkie and explain what you have found. While waiting for help, you and your friends clear the fallen branches from around the trough.[paragraph break]When Erin arrives with tools and replacement fittings, you help her complete the repairs. Soon, fresh water begins flowing into the trough. The thirsty cattle gather around and begin drinking.[paragraph break]'Thank you for taking care of your responsibilities,' Erin tells you. 'The animals on this ranch depend on us to do the things we promise to do.'".
+
+Instead of fixing or pushing or pulling or taking or turning the broken pipe:
+    say "You shove the two ends of the pipe together. Water sprays out sideways, straight up your nose, and the pipe comes apart worse than before.[paragraph break]Some jobs need tools, and somebody who knows how to use them."
+Instead of erin-calling in the Southern Pasture when the broken pipe is in the location, get the pipe mended.
+Instead of searching or examining the old windmill when the stage is 8, do the pasture search.
+Instead of examining or searching the water trough when the stage is 8 and scene-on is false, do the pasture search.
+
+Section 10 - Chapter 9 Teamwork
+
+The fallen timber is scenery in the Bell Ruins. Understand "timbers" or "wooden" or "beam" or "framework" or "wood" as the fallen timber. The description is "A large wooden timber, far too heavy for one kitten."
+The iron bell is scenery in the Bell Ruins. Understand "heavy" as the iron bell. The description is "A heavy iron bell, resting on its side. Long ago its voice called the ranch hands in from the fields."
+The foundation stone is scenery in the Bell Ruins. Understand "star" or "limestone" or "stones" as the foundation stone. The description is "[if the stage is 9 and scene-on is true]A limestone foundation stone with a small red star carved into it. The fallen timber blocks the way to it.[otherwise]The limestone foundation of the old bell tower.[end if]".
+
+To do the ruins search:
+    if scene-on is false:
+        now scene-on is true;
+        say "The wooden bell tower has collapsed. The heavy iron bell rests on its side, surrounded by fallen timbers, tall grass and tangled brush.[paragraph break]You notice a small red star carved into one of the limestone foundation stones beneath the fallen framework. 'There it is!' you exclaim.[paragraph break]Unfortunately, a large wooden timber blocks access to the stone.";
+    otherwise:
+        say "The red star is right there on the foundation stone, but the fallen timber blocks the way.".
+
+To shove at the timber:
+    if the stage is not 9:
+        say "The timbers are far too heavy to move.";
+    otherwise:
+        if scene-on is false, do the ruins search;
+        increment the push count;
+        if the push count is 1:
+            say "You try to move the timber, but it is much too heavy. It does not so much as wobble.";
+        otherwise if the push count is 2:
+            give a whoa saying "One kitten cannot move that timber, however hard he pushes. There are four friends standing here, and each one is good at something different. Who could you ask?";
+        otherwise:
+            say "The timber does not budge. Your friends are standing right beside you.".
+
+To make the plan:
+    now plan-made is true;
+    say "Simon studies the timber and the surrounding rocks. 'What if we use a lever?' he suggests.[paragraph break]";
+    now the pending question is 91;
+    pose the question.
+
+Instead of pushing or pulling or taking or turning the fallen timber, shove at the timber.
+Instead of searching or examining or taking or pushing or pulling or opening the foundation stone when the stage is 9, do the ruins search.
+
+Section 11 - Chapter 10 Loyalty
+
+The limestone bench is scenery in Friendship Point. Understand "seat" or "weathered" or "stone" or "star" or "moss" as the limestone bench. The description is "A weathered limestone bench beneath an old live oak tree."
+
+After going to the Overgrown Trail when simon-hurt is false:
+    now simon-hurt is true;
+    say "Excited by your discovery, you and your friends set out along the old trail leading toward the western hills.[paragraph break]The trail is difficult to follow. Bandit flies ahead, looking for signs of it.[paragraph break]As you make your way up the hillside, Simon slips on some loose rocks and injures his ankle. He tries to stand but quickly sits back down.[paragraph break]'Go ahead without me,' Simon tells you. 'You're so close to finding the last medallion. I'll wait here until you return.'[paragraph break]You look toward the top of the hill. The sun is beginning to set, and you know you are running out of daylight. For a moment, you think about how exciting it will be to finally hold all ten medallions.[paragraph break]Then you look at Simon.[paragraph break]";
+    now the pending question is 10;
+    pose the question.
+
+To do the point search:
+    say "The friends clear away the fallen branches and brush the leaves from the bench.[paragraph break]Simon notices something carved into the stone. It is a small red star. More than a hundred years of wind, rain and sunlight have left it barely visible.[paragraph break]Beneath the bench, you discover a loose, flat stone. You carefully move it aside, revealing a small hollow containing the final weathered metal box.[paragraph break]You place the box on the bench and invite Simon, Ellie and Bandit to gather around. 'This one belongs to all of us,' you say.[paragraph break]Inside the box rests a bronze medallion bearing two clasped hands beneath a single red star. Across the top is the word LOYALTY.[paragraph break]Beneath the medallion is a parchment scroll.";
+    award the medallion.
+
+Instead of examining or searching or looking under or looking behind or pushing or pulling or rubbing the limestone bench when the stage is 10, do the point search.
+Instead of tidying in Friendship Point when the stage is 10, do the point search.
+
+To play the finale:
+    say "[bold type]Epilogue: The Legacy of the Guardians[roman type][paragraph break]You carefully open the scroll and read the handwritten message left by William Forest Brocket.[paragraph break][italic type]To those who have completed this journey,[paragraph break]If you have found these ten medallions but have lost your friends along the way, you have missed the greatest treasure of all.[paragraph break]The strength of Los Gatitos Ranch has never been found in its land, its buildings or its wealth. It is found in those who remain faithful to one another.[paragraph break]Carry these values with you wherever your adventures may lead, and you shall truly be Guardians of Los Gatitos.[paragraph break]Captain William Forest Brocket[roman type][paragraph break]You carefully fold the letter and place it back inside the box. You sit on the old stone bench with Ellie and Simon while Bandit perches beside you. Together, you watch the sun slowly disappear beyond the Texas Hill Country.[paragraph break]You think about everything you have learned.[paragraph break]Curiosity taught you to ask questions.[line break]Patience taught you to slow down.[line break]Perseverance taught you not to give up.[line break]Courage taught you to face your fears.[line break]Honesty taught you to recognize the truth.[line break]Compassion taught you to care for others.[line break]Respect taught you to recognize the worth of every individual.[line break]Responsibility taught you to keep your promises.[line break]Teamwork taught you to recognize the strengths of others.[line break]And loyalty taught you never to leave a friend behind.[paragraph break]You have found ten medallions, but you have discovered something far more valuable.[paragraph break]You look at your friends and smile. The real treasure of the Guardians of Los Gatitos was never gold or silver. It was the friendships you shared, the values you lived by and the promises you kept to one another.[paragraph break]More than a hundred years have passed since Captain Brocket hid the medallions, but the values of the Guardians have not been forgotten. Their legacy lives on through a new generation.[paragraph break]What was good enough for the Guardians of Los Gatitos would be good enough for the Red Dot Rangers.[paragraph break][bold type]You have earned all ten medallions. You are a Guardian of Los Gatitos![roman type][line break]";
+    if the whoa count is 0 and the hint count is 0:
+        say "Along the trail: no wrong turns and no hints. A perfect trail![paragraph break]";
+    otherwise:
+        say "Along the trail: [whoa count] wrong turn[if the whoa count is not 1]s[end if] and [hint count] hint[if the hint count is not 1]s[end if].[paragraph break]";
+    say "As the last rays of sunlight disappear over the western hills, you look toward the ranch below. You wonder what your next adventure might be.";
+    end the story finally saying "The End".
+
+Part 7 - Opening
+
+When play begins:
+    say "[bold type]Prologue: The Forgotten Chest[roman type][paragraph break]While searching for a new mystery to solve, you, Franklin, discover an old wooden chest hidden beneath the floorboards of the barn.[paragraph break]Inside the chest are an aged map, a leather-bound journal, a brass compass and a mysterious medallion bearing a single red star.[paragraph break]You carefully unfold the map. It is a map of Los Gatitos Ranch, although you have to look closely to recognize it. The ranch house and barn are there, but the familiar oak tree near the house is little more than a sapling, and much of what is now pasture is still covered with trees.[paragraph break](Try READ JOURNAL. You can also EXAMINE COMPASS or EXAMINE MEDALLION. Type HELP at any time.)".

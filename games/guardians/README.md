@@ -8,10 +8,14 @@ The reader solves ten riddles to find ten medallions hidden on Los Gatitos Ranch
 - **The map.** Each chapter starts at the map, which shows the current riddle. The reader
   picks where on the ranch to look. Wrong places cost nothing.
 - **Clues.** "Study the old map" gives a gentle clue and "The ranch house" (Erin) gives a plain one.
-- **Stars.** Finding a medallion is not the same as earning it. Each chapter has one moment
-  where Franklin can show the medallion's value. If he does, its star is earned.
-- **No dead ends.** The story never has to be restarted. The ending and the rank
-  (Seeker, Tenderfoot, Scout, Ranger, Guardian) depend on the stars earned.
+- **Wrong turns.** Each chapter has one moment where Franklin can go wrong. A wrong choice
+  shows a "Whoa there, partner" card that says why, and the reader chooses again.
+- **Medallions and rank.** A medallion is either found or not yet found. Finding it earns
+  it in full, whatever it took. Rank follows the medallions found (Seeker, Tenderfoot,
+  Scout, Ranger, Guardian), so every reader finishes as a Guardian.
+- **The tally.** Wrong turns and hints are counted but shown only once, at the very end.
+  Looking in a wrong place is not counted, nor is a hint on the last riddle, which needs the map.
+- **No dead ends.** The story never has to be restarted.
 - **Saving.** Progress is kept in the browser, so a reader can come back later.
 
 ## Edit, build, play, test
@@ -19,8 +23,8 @@ The reader solves ten riddles to find ten medallions hidden on Los Gatitos Ranch
 - Write the story in `story.ink`. Its header explains the tags and variables.
 - Build: `npm run build` (compiles into `web/`)
 - Play: `python -m http.server 8082 --directory web`, then open http://localhost:8082
-- Test: `npm test` plays the best path, the worst path and 150 random games,
-  and fails if any of them gets stuck or ends without ten medallions.
+- Test: `npm test` plays the best path, the path with every wrong turn and hint, and
+  150 random games, and fails if any of them gets stuck or ends without ten medallions.
 
 ## Files
 

@@ -1,0 +1,392 @@
+:root {
+  --paper: #f6ecd6;
+  --ink: #3b2a1a;
+  --leather: #6b4423;
+  --brass: #c79a3b;
+  --bronze: #a9702c;
+  --red: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: radial-gradient(circle at 30% 20%, #4a3220, #22160c);
+  color: var(--ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  display: grid;
+  place-items: center;
+  padding: 2vh 2vw;
+}
+
+.book {
+  width: min(1200px, 100%);
+  height: min(780px, 96vh);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--paper);
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.15);
+  overflow: hidden;
+}
+
+/* Picture, with the row of medallions beneath it */
+.art {
+  margin: 0;
+  min-height: 0;
+  background: #1c120a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.art img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.art img.shown { opacity: 1; }
+
+.hud {
+  flex: none;
+  padding: 10px 14px 12px;
+  background: #2a1b0f;
+  color: #f1dfbd;
+  border-top: 3px solid var(--leather);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: .85rem;
+}
+.hud[hidden] { display: none; }
+.medals {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+.medal {
+  aspect-ratio: 1;
+  max-width: 44px;
+  width: 100%;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px dashed #7d6648;
+  color: #a08b6c;
+  font-weight: bold;
+  font-size: clamp(.7rem, 1.3vw, 1rem);
+  line-height: 1;
+}
+/* Found (not used now: a found medallion is always earned) */
+.medal.found {
+  border: 2px solid #e4bf7a;
+  background: radial-gradient(circle at 35% 30%, #d9a45a, var(--bronze) 70%);
+  color: #6f4a1c;
+}
+/* Found and earned */
+.medal.found.earned {
+  color: #d11f14;
+  text-shadow: 0 0 1px #fff3, 0 1px 0 #5a0d08;
+  box-shadow: 0 0 8px #f2c46a88;
+}
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#restart {
+  font: inherit;
+  color: #f1dfbd;
+  background: none;
+  border: 1px solid #7d6648;
+  border-radius: 6px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+#restart:hover, #restart:focus-visible { background: #4a3220; outline: none; }
+
+.page {
+  padding: clamp(20px, 3.4vw, 48px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.08), transparent 30px),
+    var(--paper);
+}
+/* The riddle being solved, kept at the top of every page until it is solved */
+#pin {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  margin-bottom: 1em;
+  background: #fff7e3;
+  border: 2px solid var(--brass);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  font-size: clamp(.95rem, 1.2vw, 1.05rem);
+}
+#pin[hidden] { display: none; }
+#pin summary {
+  cursor: pointer;
+  padding: .5em .9em;
+  font-weight: bold;
+  color: var(--leather);
+}
+#pin summary:hover, #pin summary:focus-visible { background: #f6e3b4; outline: none; border-radius: 8px; }
+#pin[open] summary { border-bottom: 1px solid var(--brass); }
+#pin-text { padding: .6em 1em .7em; max-height: 45vh; overflow-y: auto; }
+#pin-text p { margin: 0; font-style: italic; line-height: 1.45; }
+#pin-text p.gap { padding-top: .7em; }
+
+/* Everything on the page sits on a "leaf" that turns when a new page starts */
+.page { overflow-x: hidden; }
+.leaf {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  transform-origin: left center;
+}
+.leaf.turn-out { animation: turnOut .26s ease-in both; }
+.leaf.turn-in { animation: turnIn .5s ease-out both; }
+@keyframes turnOut {
+  to { transform: perspective(1400px) rotateY(-80deg); opacity: 0; filter: brightness(.8); }
+}
+@keyframes turnIn {
+  from { transform: perspective(1400px) rotateY(35deg); opacity: 0; filter: brightness(1.08); }
+}
+
+/* Centre short pages without cutting off the top of long ones */
+#story { margin-top: auto; }
+#choices { margin-bottom: auto; }
+
+#story p {
+  font-size: clamp(1.05rem, 1.45vw, 1.25rem);
+  line-height: 1.55;
+  margin: 0 0 .9em;
+  animation: fadeIn .5s ease both;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* Text added to the page already showing: typed out in black with a soft red
+   glow, like the red dot of a laser. When the "fresh" class is taken away the
+   black returns to the normal ink quickly, under the glow, and the glow then
+   fades out. The glow going is the last thing that changes. */
+#story p { transition: color 1s linear, text-shadow 2.5s linear; }
+/* Typed text never slides or fades in: it sits where it was typed. Without
+   this, losing the glow would restart the page's fade-in and nudge the text. */
+#story p.typed { animation: none; }
+/* Letters are spaced one by one, so a word looks the same half typed as whole */
+#story p { font-kerning: none; font-variant-ligatures: none; }
+#story p.fresh {
+  transition: none;
+  color: #000;
+  text-shadow: 0 0 2px rgba(255, 40, 40, .5), 0 0 8px rgba(255, 0, 0, .35);
+}
+#story p.pending { visibility: hidden; }          /* waiting its turn to be typed */
+#story p .untyped { color: transparent; text-shadow: none; }
+
+/* Title page and chapter headings */
+#story p.title {
+  font-size: clamp(1.8rem, 3.1vw, 2.6rem);
+  line-height: 1.15;
+  color: var(--leather);
+  font-weight: bold;
+  margin-bottom: .3em;
+}
+#story p.subtitle { font-style: italic; }
+#story p.chapter, #story p.heading {
+  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+  line-height: 1.2;
+  font-weight: bold;
+  color: var(--leather);
+  border-bottom: 2px solid var(--brass);
+  padding-bottom: .3em;
+}
+#story p.heading { font-size: clamp(1.05rem, 1.5vw, 1.25rem); }
+#story p.ask { font-weight: bold; margin-top: .4em; }
+#story p.values { font-style: italic; color: var(--leather); text-align: center; }
+#story p.note { font-style: italic; color: var(--leather); }
+
+/* Riddles: verse, one line per row, a gap between verses */
+#story p.riddle {
+  margin: 0;
+  padding: 0 1em;
+  font-style: italic;
+  line-height: 1.45;
+  background: #fff7e3;
+  border-left: 4px solid var(--brass);
+}
+#story p.riddle.gap { padding-top: .7em; }
+#story p.riddle + p:not(.riddle) { margin-top: .9em; }
+#story p:not(.riddle) + p.riddle { padding-top: .5em; border-top-right-radius: 8px; }
+#story p.riddle:has(+ p:not(.riddle)), #story p.riddle:last-child { padding-bottom: .5em; border-bottom-right-radius: 8px; }
+
+/* Option B: the trail map above the choices */
+#trail { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 12px 6px;
+  background: radial-gradient(ellipse at center, #fbf1d8 55%, #e9d5a6 100%); }
+#trail[hidden], .art img[hidden] { display: none; }
+#trail svg { flex: 1; min-height: 0; display: block; width: 100%; }
+#choices button.look { border-style: dashed; }
+#peek { margin: 1em 0 .6em; padding: .7em 1em; background: #fffaf0; border: 2px solid var(--brass); border-radius: 10px; }
+#peek[hidden] { display: none; }
+#peek p { margin: 0; font-style: italic; line-height: 1.45; }
+#peek p.gap { padding-top: .7em; }
+#trail line { stroke: #b99a6b; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
+#trail circle { fill: #fffaf0; stroke: var(--leather); stroke-width: 2.5; }
+#trail text { font: 13px "Segoe UI", Arial, sans-serif; fill: var(--ink); text-anchor: middle; }
+#trail text.north { font-weight: bold; fill: var(--leather); }
+#trail g.found circle { fill: #e7b765; stroke: #8a5a1c; }
+#trail g.here circle { fill: var(--red); stroke: #7a1611; filter: drop-shadow(0 0 4px rgba(255, 0, 0, .7)); }
+#trail g.here text { font-weight: bold; }
+#trail .secret { display: none; }
+#trail.point-known .secret { display: inline; }
+#trail p { margin: .2em 0 0; font: 12px/1.3 "Segoe UI", Arial, sans-serif; color: var(--leather); text-align: center; }
+
+/* "Whoa there, partner": a wrong turn. The reader then chooses again. */
+#story p.whoa-title {
+  margin: .4em 0 0;
+  padding: .6em 1em .2em;
+  font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+  font-weight: bold;
+  color: var(--red);
+  background: #fbe9e3;
+  border-left: 5px solid var(--red);
+  border-radius: 0 8px 0 0;
+}
+#story p.whoa {
+  padding: .2em 1em .7em;
+  background: #fbe9e3;
+  border-left: 5px solid var(--red);
+  border-radius: 0 0 8px 0;
+}
+#story p.promo { font-weight: bold; color: var(--red); text-align: center; }
+
+/* Inscriptions and Captain Brocket's letter */
+#story p.letter {
+  font-style: italic;
+  padding: .5em 1em;
+  margin-bottom: .5em;
+  background: #fff7e3;
+  border-left: 4px solid var(--red);
+  border-radius: 0 8px 8px 0;
+}
+#story p.letter.signed { text-align: right; font-style: normal; color: var(--leather); }
+#story p.letter.signed::before { content: "— "; }
+
+/* Medallion found */
+#story p.badge {
+  border: 3px solid var(--brass);
+  border-radius: 12px;
+  padding: .7em 1em .7em 3.2em;
+  background: #fff7e3 no-repeat .8em 50% / 1.8em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23a9702c' stroke='%23e4bf7a' stroke-width='1.5'/%3E%3Cpath fill='%23d11f14' d='m12 4.5 2.2 4.7 5.1.6-3.8 3.5 1 5-4.5-2.5-4.5 2.5 1-5-3.8-3.5 5.1-.6z'/%3E%3C/svg%3E");
+  font-weight: bold;
+}
+#story p.badge.dull {
+  border-color: #b9ab93;
+  background-color: #efe7d8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23a9702c' stroke='%23e4bf7a' stroke-width='1.5'/%3E%3Cpath fill='%236f4a1c' d='m12 4.5 2.2 4.7 5.1.6-3.8 3.5 1 5-4.5-2.5-4.5 2.5 1-5-3.8-3.5 5.1-.6z'/%3E%3C/svg%3E");
+  font-weight: normal;
+}
+#story p.tally { font: .95rem "Segoe UI", Arial, sans-serif; color: var(--leather); }
+
+/* Ending */
+#story p.lesson { margin-bottom: .25em; padding-left: 1em; border-left: 3px solid var(--brass); }
+#story p.lesson + p:not(.lesson) { margin-top: 1em; }
+#story p.end { font-size: clamp(1.2rem, 1.8vw, 1.45rem); font-weight: bold; color: var(--leather); }
+
+/* Choices */
+#choices { display: flex; flex-direction: column; gap: .55em; margin-top: .5em; }
+#choices button {
+  font: inherit;
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+  text-align: left;
+  padding: .7em 1.1em;
+  border: 2px solid var(--leather);
+  border-radius: 10px;
+  background: #fffaf0;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+  animation: fadeIn .5s .2s ease both;
+}
+/* Choices wait while added text is being typed */
+#choices { transition: opacity .4s ease; }
+#choices.waiting { opacity: 0; pointer-events: none; }
+#choices button:hover, #choices button:focus-visible {
+  background: var(--brass);
+  color: #2a1a0b;
+  transform: translateX(4px);
+  outline: none;
+}
+/* The map: many places, shown two to a row */
+#choices.grid { display: grid; grid-template-columns: 1fr 1fr; }
+#choices.grid button { padding: .55em .8em; font-size: clamp(.92rem, 1.15vw, 1rem); }
+#choices.grid button:hover, #choices.grid button:focus-visible { transform: none; }
+/* Places whose medallion is already found: still open to visit, but quieter */
+/* Option B: the paths out of a place, laid out as a compass */
+#choices .compass {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(4.2em, auto));
+  grid-template-areas: "northwest north northeast" "west hub east" "southwest south southeast";
+  gap: .4em;
+  margin: .3em 0;
+}
+#choices .compass .north { grid-area: north; }      #choices .compass .northeast { grid-area: northeast; }
+#choices .compass .east { grid-area: east; }        #choices .compass .southeast { grid-area: southeast; }
+#choices .compass .south { grid-area: south; }      #choices .compass .southwest { grid-area: southwest; }
+#choices .compass .west { grid-area: west; }        #choices .compass .northwest { grid-area: northwest; }
+#choices .compass .hub {
+  grid-area: hub; place-self: center;
+  width: 3.4em; height: 3.4em; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 3px solid var(--brass); background: radial-gradient(circle, #fffaf0 55%, #ecd9a8 100%);
+  box-shadow: inset 0 0 0 2px #fffaf0, 0 1px 3px rgba(0, 0, 0, .25);
+}
+#choices .compass .hub svg { width: 100%; height: 100%; display: block; }
+#choices .compass button.way {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em;
+  padding: .35em .3em; text-align: center; line-height: 1.2;
+  font-size: clamp(.8rem, 1.05vw, .95rem);
+}
+#choices .compass button.way:hover, #choices .compass button.way:focus-visible { transform: none; }
+#choices .compass .arrow { font: bold 1.5rem/1 "Segoe UI", Arial, sans-serif; color: var(--red); }
+#choices .compass button.solved::after { content: none; }
+#choices .compass button.solved .name::after { content: " ★"; color: var(--bronze); }
+
+#choices button.solved { border-style: dashed; border-color: #b9a88c; background: transparent; color: #8a7558; }
+#choices button.solved::after { content: " ★"; color: var(--bronze); }
+#choices button.solved:hover, #choices button.solved:focus-visible { background: #efe2c4; color: var(--ink); }
+
+/* Phones / narrow screens: picture on top, words below */
+@media (max-width: 760px) {
+  body { padding: 0; }
+  .book { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; height: 100vh; height: 100dvh; border-radius: 0; }
+  .hud { padding: 6px 10px 8px; font-size: .75rem; }
+  .medals { gap: 4px; margin-bottom: 5px; }
+  .medal { max-width: 26px; border-width: 1.5px; font-size: .7rem; }
+  #story { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #story p, #choices button { animation: none; }
+  .leaf.turn-out, .leaf.turn-in { animation: none; }
+  .art img, #choices button { transition: none; }
+}
+
+/* Title page: links to the three versions of the game */
+#levels { margin-top: 1.6em; padding-top: 1em; border-top: 2px solid var(--brass); }
+#levels[hidden] { display: none; }
+#levels .levels-head { margin: 0 0 .5em; font-weight: bold; color: var(--leather); }
+#levels ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5em; }
+#levels li, #levels a { display: block; }
+#levels li.current, #levels a { padding: .55em .9em; border: 2px solid #b9a88c; border-radius: 8px; color: var(--ink); text-decoration: none; }
+#levels li.current { border-color: var(--red); background: #fffaf0; }
+#levels a:hover, #levels a:focus-visible { background: #fff3d6; border-color: var(--leather); outline: none; }
+#levels b { display: block; color: var(--leather); }
+#levels span { font-size: .9em; }

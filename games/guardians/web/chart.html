@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardians of Los Gatitos: choice map</title>
+<meta name="description" content="A map of every choice in The Legacy of the Guardians of Los Gatitos: the overall shape of the game, then one flowchart for each of the ten chapters.">
+<style>
+  :root { --paper: #fdf6e8; --ink: #3b2a1a; --leather: #6b4423; --brass: #c79a3b; --red: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 Georgia, "Palatino Linotype", serif; }
+  header { background: #4a2f1a; color: #f6ead4; padding: 36px 20px 28px; }
+  header > div, main { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; color: #f2c66b; }
+  header p { margin: 0 0 .6em; max-width: 70ch; }
+  header a { color: #f2c66b; }
+  main { padding: 8px 16px 60px; }
+  h2 { margin: 2.2em 0 .2em; font-size: 1.5rem; color: var(--leather); border-bottom: 2px solid var(--brass); padding-bottom: .2em; }
+  h2 small { font-size: .95rem; font-weight: normal; color: var(--ink); }
+  p.note { margin: .5em 0 0; max-width: 75ch; }
+  .key { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0; padding: 0; font: 15px/1.3 "Segoe UI", Arial, sans-serif; }
+  .key li { display: inline-flex; align-items: center; gap: 8px; }
+  .key i { display: inline-block; width: 26px; height: 18px; border: 2px solid #6b4423; background: #fffaf0; border-radius: 4px; }
+  .key i.ask { background: #fff3c9; border-color: #c79a3b; transform: rotate(45deg) scale(.7); border-radius: 2px; }
+  .key i.whoa { background: #fbe1dc; border-color: #b3261e; border-radius: 10px; }
+  .key i.try { background: #eef3f5; border-color: #5f7f8a; border-style: dashed; }
+  .key i.medal { background: #e7b765; border-color: #8a5a1c; border-radius: 50%; width: 18px; }
+  .chart { margin: 14px 0 0; padding: 14px; background: #fffaf0; border: 2px solid #e2cfa5; border-radius: 12px; overflow-x: auto; }
+  pre.mermaid { margin: 0; text-align: center; font: 14px/1.3 "Segoe UI", Arial, sans-serif; }
+  pre.mermaid:not([data-processed]) { text-align: left; white-space: pre-wrap; color: #8a7558; }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Guardians of Los Gatitos: choice map</h1>
+  <p>Every choice in the game. The first chart shows the overall shape, and then each of the ten chapters has its own chart. <a href="./">Play the story</a></p>
+  <p>The story never dead-ends. A wrong turn shows a "Whoa there, partner" card and goes back to the same choice with that option removed. A free try is a guess that costs nothing.</p>
+  <ul class="key">
+    <li><i></i> A page or scene</li>
+    <li><i class="ask"></i> The reader chooses</li>
+    <li><i class="whoa"></i> Whoa card (counts as a wrong turn)</li>
+    <li><i class="try"></i> Free try (costs nothing)</li>
+    <li><i class="medal"></i> Medallion found</li>
+  </ul>
+</div></header>
+
+<main>
+
+<h2>The whole game</h2>
+<p class="note">Every chapter starts at the map. Finding a medallion earns it in full. Wrong turns and hints are only counted, and the count is shown once, at the end. Rank follows medallions found: Tenderfoot at 1, Scout at 4, Ranger at 7, Guardian at 10.</p>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  title["Title page"] --> chest["Prologue: the forgotten chest"]
+  chest --> look{"Look at..."}
+  look -- "the compass, or the medallion" --> extra["A short description"]:::try
+  extra -.-> look
+  look -- "Open the journal" --> journal["The journal and the ten values"]
+  journal --> first["The first riddle"]
+  first --> friends["Simon and Bandit join"]
+  friends --> map{"THE MAP<br/>shows the current riddle"}
+  map -- "Study the old map (hint)" --> hint1["A gentle clue"]
+  map -- "The ranch house (hint)" --> hint2["Erin gives a plain clue"]
+  hint1 --> map
+  hint2 --> map
+  map -- "A place the riddle does not mean" --> wrong["A short visit to that place"]:::try
+  wrong -.-> map
+  map -- "The right place" --> scene["That chapter's scene<br/>(see the charts below)"]
+  scene --> medal(("Medallion found")):::medal
+  medal -- "Medallions 1 to 9: read the next riddle" --> map
+  medal -- "Medallion 10" --> letter["Epilogue: Captain Brocket's letter"]
+  letter --> lessons["What the ten values taught them"]
+  lessons --> fin["The end: the tally of wrong turns and hints"]
+  fin -- "Play again" --> title
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Where each riddle leads</h2>
+<p class="note">All nine ranch places are on the map from the start. Friendship Point appears only in chapter 10, after the reader studies the map or asks Erin.</p>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  c1["1 Curiosity<br/>Old oak by the road"] --> c2["2 Patience<br/>Fishing pond"]
+  c2 --> c3["3 Perseverance<br/>Cross Mountain"]
+  c3 --> c4["4 Courage<br/>Whispering Shadows Cave"]
+  c4 --> c5["5 Honesty<br/>Old bunkhouse"]
+  c5 --> c6["6 Compassion<br/>Willow Creek bridge"]
+  c6 --> c7["7 Respect<br/>Old cemetery"]
+  c7 --> c8["8 Responsibility<br/>Old windmill"]
+  c8 --> c9["9 Teamwork<br/>Ruins beside the barn"]
+  c9 --> c10["10 Loyalty<br/>Friendship Point"]
+</pre></div>
+
+<h2>Chapter 1: Curiosity <small>the old oak by the road</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["At the oak: nothing among the roots"] --> q{"What now?"}
+  q -- "Dig under the roots" --> t["A worm, and nothing else"]:::try
+  t -.-> q
+  q -- "There is nothing here. It must be a different tree." --> w(["Whoa: a Ranger does not give up after one look"]):::whoa
+  w --> q
+  q -- "Look up. Search every branch." --> h["A hole in the trunk. Bandit cannot see inside."]
+  h -- "Let Simon try" --> m(("CURIOSITY")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 2: Patience <small>the fishing pond</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["At the pond: Franklin grows impatient"] --> q{"What now?"}
+  q -- "Flip more rocks. Faster! (first time)" --> t["Two snails and a frog"]:::try
+  t -.-> q
+  q -- "Flip more rocks. Faster! (second time)" --> w(["Whoa: do not hurry, do not race"]):::whoa
+  w --> q
+  q -- "Stop. Sit still and look around the whole pond." --> o["A limestone outcrop across the pond"]
+  o -- "Carefully move the stones" --> m(("PATIENCE")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 3: Perseverance <small>Cross Mountain</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["The climb begins and takes its toll"] --> q1{"What now?"}
+  q1 -- "This is too hard. Turn back." --> w1(["Whoa: being tired is a reason to rest, not to quit"]):::whoa
+  w1 --> q1
+  q1 -- "No time to rest. Race for the top!" --> r["Noodle legs: nobody climbs a mountain in one dash"]:::try
+  r --> rest
+  q1 -- "Stop to catch their breath" --> rest["Halfway: Are we almost there? Not quite."]
+  rest --> q2{"What now?"}
+  q2 -- "Give up. It is only a medallion." --> w2(["Whoa: they have come too far to turn around"]):::whoa
+  w2 --> q2
+  q2 -- "Encourage one another, one section at a time" --> s["The summit and the old stone wall"]
+  s --> q3{"Behind a stone that rests alone"}
+  q3 -- "Look under the large, flat stone" --> t["A sleepy lizard"]:::try
+  t -.-> q3
+  q3 -- "Look closely at the stones in the wall" --> m(("PERSEVERANCE")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 4: Courage <small>Whispering Shadows Cave</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["At the cave mouth: whispers and moans"] --> q{"What now?"}
+  q -- "Charge straight in" --> t["Nose-first into a wall: brave is not careless"]:::try
+  t -.-> q
+  q -- "Run!" --> w(["Whoa: find out whether a danger is real first"]):::whoa
+  w --> q
+  q -- "Stand still and listen carefully" --> wind["It is the wind in the limestone"]
+  wind -- "Go in together" --> m(("COURAGE")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 5: Honesty <small>the old bunkhouse</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["Inside the bunkhouse: things hang on nails"] --> q1{"Look behind..."}
+  q1 -- "the rusty horseshoe" --> t1["A clean patch of wall"]:::try
+  q1 -- "the faded calendar" --> t2["A spider, who waves"]:::try
+  t1 -.-> q1
+  t2 -.-> q1
+  q1 -- "the old mirror" --> q2{"What does Franklin see?"}
+  q2 -- "The bravest Texas Ranger in the Hill Country" --> w(["Whoa: a Ranger should not lie to himself"]):::whoa
+  w --> q2
+  q2 -- "A young kitten who still has much to learn" --> lift["Lift the mirror away from the wall"]
+  lift --> m(("HONESTY")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 6: Compassion <small>the Willow Creek bridge</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["Near the bridge: an injured rabbit cries out"] --> q1{"What now?"}
+  q1 -- "Get the medallion first" --> w(["Whoa: your search must wait"]):::whoa
+  w --> q1
+  q1 -- "Go to the rabbit" --> q2{"How to help?"}
+  q2 -- "Try to carry the rabbit" --> t["It hurts him too much to be moved"]:::try
+  t -.-> q2
+  q2 -- "Send Bandit for Erin and stay with the rabbit" --> e["Erin rescues the rabbit"]
+  e -- "Return to the bridge" --> b["A red star and a loose board"]
+  b --> m(("COMPASSION")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 7: Respect <small>the old cemetery</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["At the cemetery: an elderly man with a flag"] --> q0{"How to go in?"}
+  q0 -- "Race between the headstones" --> r["He clears his throat. Franklin says sorry."]:::try
+  r --> n
+  q0 -- "Walk softly" --> n["Fallen flags, and leaves over the names"]
+  n --> q1{"What now?"}
+  q1 -- "Find the medallion first" --> w(["Whoa: respect is shown by what you do"]):::whoa
+  w --> q1
+  q1 -- "Put the hunt on hold and tidy the cemetery" --> q2{"Which stone bears no name?"}
+  q2 -- "The headstone of J. T. Brocket" --> t1["It has a name"]:::try
+  q2 -- "The small stone with a lamb" --> t2["It has a name too"]:::try
+  t1 -.-> q2
+  t2 -.-> q2
+  q2 -- "The old monument by the entrance" --> m(("RESPECT")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 8: Responsibility <small>the old windmill</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["Southern pasture: the trough is nearly empty"] --> q1{"Bandit: medallion first?"}
+  q1 -- "Good idea. Medallion first." --> w(["Whoa: a Guardian does not measure duty by convenience"]):::whoa
+  w --> q1
+  q1 -- "I promised Erin" --> q2{"The pipe is broken"}
+  q2 -- "Push the pipe back together" --> t["Water straight up his nose"]:::try
+  t -.-> q2
+  q2 -- "Call Erin on the walkie-talkie" --> fix["Help Erin with the repairs"]
+  fix -- "Continue to the windmill" --> s["A red star on the foundation"]
+  s --> m(("RESPONSIBILITY")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 9: Teamwork <small>the ruins beside the barn</small></h2>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  a["A heavy timber blocks the stone with the star"] --> q1{"What now?"}
+  q1 -- "Franklin pushes alone (first time)" --> t1["Much too heavy"]:::try
+  q1 -- "Franklin and Ellie push together" --> t2["It barely moves"]:::try
+  t1 -.-> q1
+  t2 -.-> q1
+  q1 -- "Franklin pushes alone (second time)" --> w(["Whoa: there are four friends standing here"]):::whoa
+  w --> q1
+  q1 -- "Ask all the friends" --> q2{"Simon: a lever! Who finds the branch?"}
+  q2 -- "Simon" --> t3["Forty times his size"]:::try
+  q2 -- "Franklin" --> t4["His stick snaps"]:::try
+  t3 -.-> q2
+  t4 -.-> q2
+  q2 -- "Bandit, from the air" --> q3{"Who does what?"}
+  q3 -- "Everybody pushes at once" --> t5["Nobody is watching: it crashes back"]:::try
+  t5 --> lift
+  q3 -- "Two push, Simon watches, Bandit guides" --> lift["The timber shifts"]
+  lift --> m(("TEAMWORK")):::medal
+  classDef try fill:#eef3f5,stroke:#5f7f8a,stroke-dasharray:5 4,color:#2c3a40
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+<h2>Chapter 10: Loyalty <small>Friendship Point</small></h2>
+<p class="note">This is the only chapter with two right answers. No hint is counted here, because the map has to be studied to find the place.</p>
+<div class="chart"><pre class="mermaid">
+flowchart TD
+  find["Study the old map, or ask Erin:<br/>Friendship Point appears on the map"] --> a["On the trail: Simon hurts his ankle"]
+  a --> q{"Go ahead without me, says Simon"}
+  q -- "I'll be quick. Wait here." --> w(["Whoa: do not leave a friend to fall"]):::whoa
+  w --> q
+  q -- "We finish it together" --> t1["First aid, then climb slowly together"]
+  q -- "Let's get you home, Simon" --> t2["Home tonight, and back the next evening"]
+  t1 --> bench["The stone bench at sunset"]
+  t2 --> bench
+  bench -- "Open the box together" --> m(("LOYALTY")):::medal
+  m --> e["Epilogue"]
+  classDef whoa fill:#fbe1dc,stroke:#b3261e,color:#5a120d
+  classDef medal fill:#e7b765,stroke:#8a5a1c,color:#3b2a1a
+</pre></div>
+
+</main>
+
+<!-- Mermaid (MIT License) draws the charts from the text inside each <pre class="mermaid">. -->
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "base",
+    themeVariables: {
+      fontFamily: '"Segoe UI", Arial, sans-serif', fontSize: "14px",
+      primaryColor: "#fffaf0", primaryBorderColor: "#6b4423", primaryTextColor: "#3b2a1a",
+      lineColor: "#6b4423", edgeLabelBackground: "#fffaf0",
+    },
+    flowchart: { useMaxWidth: false, htmlLabels: true, curve: "basis" },
+  });
+</script>
+</body>
+</html>

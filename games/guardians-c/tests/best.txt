@@ -1,0 +1,59 @@
+read journal
+out
+n
+search
+look up
+s
+e
+search
+wait
+move stones
+n
+search
+up
+rest
+up
+up
+examine wall
+down
+down
+down
+w
+w
+search
+listen
+in
+s
+e
+search
+x mirror
+2
+look behind mirror
+w
+search
+call erin
+search
+n
+e
+search
+tidy
+x monument
+s
+s
+s
+search
+2
+call erin
+search
+n
+w
+search
+talk to friends
+3
+2
+hint
+w
+w
+w
+2
+look under bench

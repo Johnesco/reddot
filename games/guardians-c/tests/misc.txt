@@ -1,0 +1,17 @@
+out
+read journal
+out
+map
+medallions
+search
+talk to erin
+x ellie
+bandit, fly
+w
+push timber
+n
+e
+riddle
+hint
+x me
+i

@@ -1,8 +1,11 @@
 // Plays the compiled story many times to check that it never gets stuck.
 // Run with:  npm test   (builds first)
 //
-//   1. The best path earns all ten stars and the Guardian rank.
-//   2. The worst path still finds all ten medallions, with no stars.
+//   1. The best path has no wrong turns or hints.
+//   2. The worst path takes every wrong turn and a hint on every riddle. It
+//      still earns all ten medallions and reaches Guardian.
+//   Every medallion found is earned in full; wrong turns and hints are only
+//   counted, and the count is shown at the end.
 //   3. 150 random playthroughs all reach the end with ten medallions.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -24,7 +27,8 @@ function play(pick, maxSteps = 5000) {
     if (story.currentErrors && story.currentErrors.length) throw new Error(story.currentErrors.join("; "));
     if (!story.currentChoices.length) {
       const v = story.variablesState;
-      return { text, found: v["found"], stars: STAR_VARS.filter(n => v[n]).length, rank: v["rank_name"], steps: step };
+      return { text, found: v["found"], stars: STAR_VARS.filter(n => v[n]).length, rank: v["rank_name"],
+        whoas: v["whoas"], hints: v["hints"], steps: step };
     }
     story.ChooseChoiceIndex(pick(story.currentChoices.map(c => c.text), story));
   }
@@ -33,16 +37,15 @@ function play(pick, maxSteps = 5000) {
 
 // Chooses the first listed choice whose text starts with one of the given
 // beginnings, and otherwise the right place on the map or the first choice.
-function scripted(wanted) {
+function scripted(wanted, useHints = false) {
   return (choices, story) => {
     const chapter = story.variablesState["chapter"];
     if (choices.includes("Study the old map")) {            // on the map
+      if (useHints && !story.variablesState["ch_hinted"] && chapter < 10) return choices.indexOf("Study the old map");
       const place = choices.indexOf(PLACES[chapter - 1]);
       return place >= 0 ? place : choices.indexOf("Study the old map");
     }
     for (const w of wanted) {
-      // Give up on the mountain only once, or the game would never end.
-      if (w.startsWith("This is too hard") && story.variablesState["turned_back"]) continue;
       const i = choices.findIndex(c => c.startsWith(w));
       if (i >= 0) return i;
     }
@@ -55,24 +58,33 @@ function check(name, ok, detail) {
   if (!ok) process.exitCode = 1;
 }
 
-const best = play(scripted([
+const RIGHT = [
   "Open the leather-bound journal", "Look up.", "Stop. Sit still", "Stop to catch", "Encourage one another",
   "Look more closely", "Stand still and listen", "Look at the old mirror", "A young kitten", "Go to the rabbit",
   "Send Bandit", "Walk softly", "Put the treasure hunt on hold", "The old monument", "\"I promised Erin",
   "Call Erin", "Ask all the friends", "Bandit, from the air", "Franklin and Ellie push down", "\"We started this adventure",
-]));
-check("best path earns ten stars", best.found === 10 && best.stars === 10 && best.rank === "Guardian",
-  `found ${best.found}, stars ${best.stars}, rank ${best.rank}, ${best.steps} choices`);
-check("best path shows the full ending", best.text.includes("good enough for the Red Dot Rangers"));
+];
+// Every choice that shows a "Whoa there, partner" card. Each can be taken once.
+const WRONG = [
+  "There is nothing here", "Flip more rocks", "This is too hard", "Give up.", "Run!", "The bravest",
+  "Get the medallion first", "Find the medallion first", "\"Good idea.", "Franklin pushes the timber", "\"I'll be quick",
+];
 
-const worst = play(scripted([
-  "Open the leather-bound journal", "There is nothing here", "Flip more rocks", "This is too hard", "Stop to catch",
-  "Encourage one another", "Look more closely", "Run!", "Look at the old mirror", "The bravest", "Get the medallion first",
-  "Send Bandit", "Race between", "Find the medallion first", "The old monument", "\"Good idea.", "Franklin pushes the timber",
-  "Bandit, from the air", "Everybody pushes", "\"I'll be quick",
-]));
-check("worst path still finds ten medallions", worst.found === 10, `found ${worst.found}`);
-check("worst path earns no stars", worst.stars === 0 && worst.rank === "Seeker", `stars ${worst.stars}, rank ${worst.rank}`);
+const best = play(scripted(RIGHT));
+check("best path: ten medallions earned, no wrong turns or hints",
+  best.found === 10 && best.stars === 10 && best.rank === "Guardian" && best.whoas === 0 && best.hints === 0,
+  `found ${best.found}, stars ${best.stars}, rank ${best.rank}, wrong turns ${best.whoas}, hints ${best.hints}, ${best.steps} choices`);
+check("best path shows the perfect ending", best.text.includes("A perfect trail!"));
+
+const worst = play(scripted([...WRONG, ...RIGHT], true));
+check("worst path still finds ten medallions and reaches Guardian", worst.found === 10 && worst.rank === "Guardian",
+  `found ${worst.found}, rank ${worst.rank}`);
+check("worst path: every wrong turn and nine hints, all ten still earned",
+  worst.stars === 10 && worst.whoas === WRONG.length && worst.hints === 9,
+  `stars ${worst.stars}, wrong turns ${worst.whoas} of ${WRONG.length}, hints ${worst.hints}`);
+check("every wrong turn shows the card", (worst.text.match(/Whoa there, partner!/g) || []).length === WRONG.length);
+check("the tally is shown only at the end",
+  worst.text.includes(`Along the trail: ${WRONG.length} wrong turns and 9 hints.`) && (worst.text.match(/wrong turns? and/g) || []).length === 1);
 
 let seed = 12345;
 // A small repeatable random number generator (mulberry32), so a failure can be re-run.

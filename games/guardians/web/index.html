@@ -21,12 +21,22 @@
       </figcaption>
     </figure>
     <section class="page">
-      <details id="pin" hidden>
-        <summary>The riddle you are solving</summary>
-        <div id="pin-text"></div>
-      </details>
-      <div id="story" aria-live="polite"></div>
-      <div id="choices"></div>
+      <div class="leaf" id="leaf">
+        <details id="pin" hidden>
+          <summary>The riddle you are solving</summary>
+          <div id="pin-text"></div>
+        </details>
+        <div id="story" aria-live="polite"></div>
+        <div id="choices"></div>
+        <nav id="levels" hidden aria-label="Ways to play">
+          <p class="levels-head">Three ways to play</p>
+          <ul>
+            <li class="current"><b>Easy</b> <span>Pick each place from the map. You are here: press Start the story.</span></li>
+            <li><a href="../guardians-b/"><b>Medium</b> <span>Walk across the ranch with a compass and search each place.</span></a></li>
+            <li><a href="../guardians-c/"><b>Hard</b> <span>Type what Franklin does, like a classic text adventure.</span></a></li>
+          </ul>
+        </nav>
+      </div>
     </section>
   </main>
   <!-- ink.js: MIT License, Copyright (c) inkle Ltd. See THIRD-PARTY-NOTICES.txt -->
