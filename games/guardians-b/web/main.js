@@ -367,7 +367,11 @@
     // Hidden on the title page, shown once the story is under way.
     hud.hidden = !!storyEl.querySelector("p.title");
     // The links to the other versions of the game show only on the title page.
-    document.getElementById("levels").hidden = !storyEl.querySelector("p.title");
+    const onTitle = !!storyEl.querySelector("p.title");
+    document.getElementById("levels").hidden = !onTitle;
+    // On the title page the three level buttons stand in for the story's own
+    // "Start the story" choice, which stays hidden.
+    choicesEl.hidden = onTitle;
   }
 
   function save() {
@@ -426,5 +430,17 @@
     if (confirm("Start the story over from the beginning? Your medallions will be put back in their hiding places.")) start();
   };
 
+  // Leaves the title page: takes the story's own "Start the story" choice.
+  // Tries again shortly if a page turn is still under way.
+  function begin() {
+    if (!storyEl.querySelector("p.title")) return;
+    const first = choicesEl.querySelector("button");
+    if (first) first.click();
+    setTimeout(begin, 150);
+  }
+  document.getElementById("begin").onclick = begin;
+
   if (!resume()) start();
+  // A link from another version (?play) goes straight into the story.
+  if (new URLSearchParams(location.search).has("play")) begin();
 })();

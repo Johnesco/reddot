@@ -380,13 +380,13 @@ body {
 }
 
 /* Title page: links to the three versions of the game */
-#levels { margin-top: 1.6em; padding-top: 1em; border-top: 2px solid var(--brass); }
+#levels { margin-top: 1.2em; }
+#choices[hidden] { display: none; }
 #levels[hidden] { display: none; }
 #levels .levels-head { margin: 0 0 .5em; font-weight: bold; color: var(--leather); }
 #levels ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5em; }
-#levels li, #levels a { display: block; }
-#levels li.current, #levels a { padding: .55em .9em; border: 2px solid #b9a88c; border-radius: 8px; color: var(--ink); text-decoration: none; }
-#levels li.current { border-color: var(--red); background: #fffaf0; }
-#levels a:hover, #levels a:focus-visible { background: #fff3d6; border-color: var(--leather); outline: none; }
+#levels li, #levels a, #levels button { display: block; box-sizing: border-box; }
+#levels button, #levels a { width: 100%; text-align: left; font: inherit; background: none; cursor: pointer; padding: .55em .9em; border: 2px solid #b9a88c; border-radius: 8px; color: var(--ink); text-decoration: none; }
+#levels a:hover, #levels a:focus-visible, #levels button:hover, #levels button:focus-visible { background: #fff3d6; border-color: var(--leather); outline: none; }
 #levels b { display: block; color: var(--leather); }
 #levels span { font-size: .9em; }
