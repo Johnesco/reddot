@@ -239,10 +239,35 @@
     return b;
   }
 
+  // The places on the map are listed in a different order in every game, and
+  // in the same order all through one game: the story picks map_seed once, at
+  // the start, and it is saved with the rest of the story. Choices that are
+  // not places (studying the map, asking Erin) stay last, in their own order.
+  function mapOrder(choices) {
+    const seed = story.variablesState["map_seed"];
+    if (!seed || !choices.some(c => PLACES.includes(c.text))) return choices;
+    // A small seeded random number generator (mulberry32).
+    let a = seed >>> 0;
+    const rand = () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const order = PLACES.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const rank = c => { const i = order.indexOf(c.text); return i < 0 ? order.length : i; };
+    return choices.slice().sort((x, y) => rank(x) - rank(y) || x.index - y.index);
+  }
+
   function showChoices() {
     choicesEl.innerHTML = "";
     const found = story.variablesState["found"];
-    story.currentChoices.forEach(choice => {
+    mapOrder(story.currentChoices).forEach(choice => {
       const b = addButton(choice.text, () => {
         if (busy || typing) return;
         // Only CLEAR tags start a new page, so the text that follows a

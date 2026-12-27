@@ -29,6 +29,8 @@
 //
 // The page also reads these variables to draw the row of medallions:
 //   found, rank_name, whoas, hints, and the ten s_ variables below.
+// It also reads map_seed, to list the places on the map in a different
+// order in every game (the same order all through one game).
 
 VAR chapter = 1          // which medallion the friends are looking for (1 to 10)
 VAR found = 0            // how many medallions have been found
@@ -54,6 +56,7 @@ VAR wrong_trips = 0      // wrong places visited in this chapter
 VAR flips = 0            // rocks flipped in a hurry at the pond
 VAR alone_tries = 0      // times Franklin tried to move the timber alone
 VAR point_known = 0      // 1 once Friendship Point has been found on the map
+VAR map_seed = 0         // picked once per game; the page uses it to shuffle the places on the map
 
 -> title
 
@@ -346,6 +349,10 @@ In the yard they meet Simon the field mouse and Bandit the grackle. "Where are y
 // ---------------------------------------------------------------------------
 
 === map ===
+// Picked the first time the map is opened, then kept for the whole game.
+{ map_seed == 0:
+    ~ map_seed = RANDOM(1, 99999)
+}
 # CLEAR
 # IMAGE: images/map.jpg
 # GRID
