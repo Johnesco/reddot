@@ -133,7 +133,7 @@ Whoa there, partner! # CLASS: whoa-title
 ~ set_star(chapter)
 Franklin has earned the Medallion of {value_name(chapter)}! # CLASS: badge
 { rank() != rank_name:
-    Franklin is promoted to {rank()}! # CLASS: promo
+    Franklin, Ellie, Simon and Bandit are promoted to {rank()}! # CLASS: promo
 }
 ~ rank_name = rank()
 Medallions earned: {found} of 10. # CLASS: tally
@@ -1186,7 +1186,7 @@ They have found ten medallions, but they have discovered something far more valu
 Franklin looks at his friends and smiles. The real treasure of the Guardians of Los Gatitos was never gold or silver. It was the friendships they shared, the values they lived by and the promises they kept to one another.
 More than a hundred years have passed since Captain Brocket hid the medallions, but the values of the Guardians have not been forgotten. Their legacy lives on through a new generation.
 What was good enough for the Guardians of Los Gatitos would be good enough for the Red Dot Rangers. # CLASS: end
-Franklin has earned all ten medallions. He is a Guardian of Los Gatitos! # CLASS: badge
+Franklin has earned all ten medallions. He, Ellie, Simon and Bandit are Guardians of Los Gatitos! # CLASS: badge
 { whoas == 0 and hints == 0:
     Along the trail: no wrong turns and no hints. A perfect trail! # CLASS: tally
 - else:
